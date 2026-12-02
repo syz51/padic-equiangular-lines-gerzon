@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you cite this paper or its Lean 4 formalization, please cite it using the metadata below."
+type: software
+title: "A Three-Regime Trichotomy for p-Adic Equiangular Lines and a Universal Harmonic Gerzon Bound"
+version: 1.0.0
+date-released: "2026-12-02"
+authors:
+  - family-names: Sun
+    given-names: Yizhe
+    email: syzroy@gmail.com
+    orcid: "https://orcid.org/0009-0005-6505-5461"
+repository-code: "https://github.com/syz51/padic-equiangular-lines-gerzon"
+# Single SPDX string required by Zenodo InvenioRDM; manuscript text under paper/ is CC-BY-4.0 (see LICENSE).
+license: MIT
+keywords:
+  - p-adic equiangular lines
+  - Gerzon bound
+  - ultrametric geometry
+  - p-adic Hilbert spaces
+  - Hensel lifting
+  - harmonic polynomials
+  - Lean 4
+  - formal verification
+abstract: >-
+  Manuscript, end-to-end Mathlib-closed Lean 4 formalization (v4.33.1, verified
+  across five independent Lean kernels in three languages: C++ comparator/leanchecker,
+  Rust nanoda_bin, Rust con-ron, Lean con-leche, and Lean lean4lean), and 60-digit
+  FLINT/SymPy verification suite establishing a complete three-regime trichotomy for
+  unrestricted p-adic gamma-equiangular lines in Q_p^d, resolving the two open
+  problems of K. Mahesh Krishna (Bull. Polish Acad. Sci. Math. 72 (2024), 103-110).

@@ -1,0 +1,9 @@
+[project]
+name = "padic-equiangular-cert"
+version = "1.0.0"
+description = "Independent 60-digit FLINT/Arb and exact SymPy verification suite for Three-Regime p-Adic Equiangular Lines & Universal Harmonic Gerzon Bound"
+requires-python = ">=3.11"
+dependencies = [
+    "python-flint>=0.7",
+    "sympy>=1.13",
+]

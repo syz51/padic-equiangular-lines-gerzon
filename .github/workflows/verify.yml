@@ -1,0 +1,159 @@
+name: 5-Kernel Lean 4, Comparator, FLINT & LaTeX Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-comparator:
+    name: "Kernels 1 & 2 — Clean Sandboxed Comparator (C++ Kernel + Rust nanoda_bin)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Lean toolchain & official Mathlib cache ONLY (zero unsandboxed build of Solution)
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "true"
+
+      - name: Set up Rust and Go toolchains for upstream landrun + nanoda_bin
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: 'stable'
+          cache: false
+
+      - name: Build & run official leanprover/comparator (landrun + lean4export + Rust nanoda_bin + C++ kernel)
+        run: |
+          set -euo pipefail
+          WORK_DIR="$(mktemp -d)"
+          # 1. Build Zouuup/landrun Linux Landlock sandbox (pinned commit)
+          git clone https://github.com/Zouuup/landrun.git "$WORK_DIR/landrun"
+          (cd "$WORK_DIR/landrun" && git checkout 573aa723afb16bb1da2dbe24fc00df46cd0ad13b && go build -o landrun cmd/landrun/main.go)
+          # 2. Build independent Rust Lean 4 kernel ammkrn/nanoda_lib (pinned commit)
+          git clone https://github.com/ammkrn/nanoda_lib.git "$WORK_DIR/nanoda_lib"
+          (cd "$WORK_DIR/nanoda_lib" && git checkout 90b9055e25a4e4a3fd0ad324649af8576dfa5754 && cargo build --release)
+          # 3. Build official leanprover/comparator + its matched lean4export against our pinned lean-toolchain
+          git clone https://github.com/leanprover/comparator.git "$WORK_DIR/comparator"
+          (cd "$WORK_DIR/comparator" && git checkout 3927ad383f208ae977c340a91c48ac9b497d2097)
+          cp lean/lean-toolchain "$WORK_DIR/comparator/lean-toolchain"
+          (cd "$WORK_DIR/comparator" && lake build lean4export comparator)
+          # 4. Run official upstream comparator judge on clean checkout (builds Statement & Solution ONLY inside landrun)
+          export COMPARATOR_LANDRUN="$WORK_DIR/landrun/landrun"
+          export COMPARATOR_LEAN4EXPORT="$WORK_DIR/comparator/.lake/packages/lean4export/.lake/build/bin/lean4export"
+          export COMPARATOR_NANODA="$WORK_DIR/nanoda_lib/target/release/nanoda_bin"
+          (cd lean && lake env "$WORK_DIR/comparator/.lake/build/bin/comparator" comparator.json)
+          # 5. Export NDJSON proof closures + SHA-256 certificate hashes for Kernels 3 & 4 (con-ron & con-leche)
+          mkdir -p proof-exports
+          THEOREMS=$(python3 -c 'import json; print(" ".join(json.load(open("lean/comparator.json"))["theorem_names"]))')
+          (cd lean && lake env "$COMPARATOR_LEAN4EXPORT" Statement -- $THEOREMS) > proof-exports/Statement.ndjson
+          (cd lean && lake env "$COMPARATOR_LEAN4EXPORT" Solution -- $THEOREMS) > proof-exports/Solution.ndjson
+          test "$(wc -l < proof-exports/Statement.ndjson)" -gt 100
+          test "$(wc -l < proof-exports/Solution.ndjson)" -gt 1000
+          sha256sum proof-exports/Statement.ndjson proof-exports/Solution.ndjson | tee proof-exports/SHA256SUMS.txt
+
+      - name: Upload NDJSON proof export & SHA-256 certificate
+        uses: actions/upload-artifact@v7
+        with:
+          name: proof-export-ndjson
+          path: proof-exports/
+
+  verify-verified-kernels:
+    name: "Kernels 3 & 4 — Formally Verified Consistent Checkers (Rust con-ron + Lean con-leche)"
+    needs: [verify-comparator]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download sandboxed NDJSON proof exports from Comparator job
+        uses: actions/download-artifact@v7
+        with:
+          name: proof-export-ndjson
+          path: proof-exports
+
+      - name: Verify SHA-256 export certificate
+        run: sha256sum -c proof-exports/SHA256SUMS.txt
+
+      - name: Set up Rust toolchain for con-ron
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Kernel 3 — Build & run leanprover/con-ron (Aeneas-verified Rust port of con-leche)
+        run: |
+          set -euo pipefail
+          WORK_DIR="$(mktemp -d)"
+          git clone https://github.com/leanprover/con-ron.git "$WORK_DIR/con-ron"
+          (cd "$WORK_DIR/con-ron" && git checkout 88739d4e24951e72d7447b83ac4d79c6cd643dd8 && cargo build --release -p con-ron)
+          "$WORK_DIR/con-ron/target/release/con-ron" --compare proof-exports/Statement.ndjson proof-exports/Solution.ndjson
+
+      - name: Kernel 4 — Build & run leanprover/con-leche (formally verified consistent Lean checker)
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          WORK_DIR="$(mktemp -d)"
+          git clone https://github.com/leanprover/con-leche.git "$WORK_DIR/con-leche"
+          (cd "$WORK_DIR/con-leche" && git checkout ac26ce1b1888592fb5677145bd033836deb19835 && lake build con-leche)
+          "$WORK_DIR/con-leche/.lake/build/bin/con-leche" --compare proof-exports/Statement.ndjson proof-exports/Solution.ndjson
+
+  verify-wfail-and-lean4lean:
+    name: "Kernel 5 & Strict Build — --wfail + leanchecker + Lean lean4lean"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Strict zero-warning, zero-sorry build (lake build --wfail)
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          build-args: "--wfail"
+
+      - name: Bundled C++ kernel replay (lake env leanchecker)
+        working-directory: lean
+        run: lake env leanchecker PadicEquiangular.Defs PadicEquiangular.RegimeI PadicEquiangular.RegimeII PadicEquiangular.HarmonicModP PadicEquiangular.RegimeIII Solution Headline
+
+      - name: Kernel 5 — Build & run digama0/lean4lean (single-threaded --fresh full closure replay)
+        run: |
+          set -euo pipefail
+          WORK_DIR="$(mktemp -d)"
+          git clone https://github.com/digama0/lean4lean.git "$WORK_DIR/lean4lean"
+          (cd "$WORK_DIR/lean4lean" && git checkout 8a3735aa0b6674445a04ec48a75fdbdd3343020a)
+          cp lean/lean-toolchain "$WORK_DIR/lean4lean/lean-toolchain"
+          (cd "$WORK_DIR/lean4lean" && lake build lean4lean)
+          (cd lean && lake env "$WORK_DIR/lean4lean/.lake/build/bin/lean4lean" --fresh Solution)
+
+  verify-flint-and-paper:
+    name: FLINT / SymPy Certificates & LaTeX PDF Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: false
+
+      - name: Run 60-digit FLINT + exact SymPy verification
+        working-directory: scripts
+        run: uv run python verify_flint.py
+
+      - name: Install pinned Tectonic & compile paper/padic-equiangular-lines-gerzon.pdf
+        run: |
+          set -euo pipefail
+          TECTONIC_VER="0.17.0"
+          curl -fsSL "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%40${TECTONIC_VER}/tectonic-${TECTONIC_VER}-x86_64-unknown-linux-gnu.tar.gz" \
+            | tar -xz
+          cd paper
+          ../tectonic -X compile padic-equiangular-lines-gerzon.tex
+          ls -lh padic-equiangular-lines-gerzon.pdf
+
+      - name: Upload compiled PDF artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: padic-equiangular-lines-gerzon-pdf
+          path: paper/padic-equiangular-lines-gerzon.pdf

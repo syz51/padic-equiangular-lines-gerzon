@@ -1,0 +1,5 @@
+import PadicEquiangular.Defs
+import PadicEquiangular.RegimeI
+import PadicEquiangular.RegimeII
+import PadicEquiangular.HarmonicModP
+import PadicEquiangular.RegimeIII

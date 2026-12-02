@@ -1,0 +1,36 @@
+{
+  "challenge_module": "Statement",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "PadicEquiangular.regime1_gram_mod_p_identity_forces_le_dim",
+    "PadicEquiangular.regime1_sharp_orthonormal",
+    "PadicEquiangular.regime1_sharp_positive_gamma",
+    "PadicEquiangular.krishna_van_lint_seidel_relative_bound",
+    "PadicEquiangular.krishna_p2_d2_odd_impossible",
+    "PadicEquiangular.regime2_rationalCircle_equiangular_continuum",
+    "PadicEquiangular.regime2_def23_compliant_odd_prime",
+    "PadicEquiangular.regime2_def23_compliant_p2_dim3",
+    "PadicEquiangular.regime2_def23_compliant_p2_dim2",
+    "PadicEquiangular.rank_J_sub_I_zmod",
+    "PadicEquiangular.mvPolynomial_homogeneous_finrank",
+    "PadicEquiangular.harmonic_quotient_sharp_bound_zmod",
+    "PadicEquiangular.harmonic_quotient_bound_zmod",
+    "PadicEquiangular.conic_bound_dim3_zmod",
+    "PadicEquiangular.regime3_sharp_mod_p_gerzon_bound",
+    "PadicEquiangular.regime3_universal_padic_gerzon_bound",
+    "PadicEquiangular.regime3_gerzon_p_eq_3",
+    "PadicEquiangular.regime3_dim2_odd_prime_bound",
+    "PadicEquiangular.regime3_dim2_p_mod4_eq3_impossible",
+    "PadicEquiangular.regime3_dim2_sharp_p_mod4_eq1",
+    "PadicEquiangular.regime3_dim3_odd_prime_bound",
+    "PadicEquiangular.regime3_dim3_sharp_all_odd_primes",
+    "PadicEquiangular.regime3_witness_q3_d3_n4",
+    "PadicEquiangular.regime3_witness_q5_d3_n6"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

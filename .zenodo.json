@@ -1,0 +1,23 @@
+{
+  "title": "A Three-Regime Trichotomy for p-Adic Equiangular Lines and a Universal Harmonic Gerzon Bound",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Sun, Yizhe",
+      "orcid": "0009-0005-6505-5461"
+    }
+  ],
+  "keywords": [
+    "p-adic equiangular lines",
+    "Gerzon bound",
+    "ultrametric geometry",
+    "p-adic Hilbert spaces",
+    "Hensel lifting",
+    "harmonic polynomials",
+    "Lean 4",
+    "formal verification"
+  ],
+  "description": "Self-contained manuscript, end-to-end Mathlib-closed Lean 4 formalization (v4.33.1, zero sorry, standard axioms only, verified across five independent Lean kernels in three languages: C++ comparator/leanchecker, Rust nanoda_bin, Rust con-ron, Lean con-leche, and Lean lean4lean), and 60-digit FLINT/SymPy verification suite establishing a complete three-regime trichotomy for unrestricted p-adic gamma-equiangular lines in Q_p^d (resolving the two open problems of Krishna, Bull. Polish Acad. Sci. Math. 72 (2024), 103-110): Regime I (gamma < 1) forces n <= d with universal Hensel sharpness; Regime II (gamma = 1) admits an uncountable Z_p continuum in Q_p^2 for all primes p >= 2 and arbitrarily large finite sets satisfying all of Krishna's Definition 2.3 (in Q_p^2 for odd p with p nmid n, in Q_2^3 for all odd n, and in Q_2^2 for all 64 | n); and Regime III (gamma = p^m > 1) obeys the universal sharp mod-p harmonic Hadamard-power Gerzon bound n <= D_{d,p} + 1 (or D_{d,p} when p nmid D_{d,p}, yielding unconditional n <= d(d+1)/2 at p = 3 and n <= d + 1 at p = 2) together with exact low-dimensional classifications in Q_p^2 and exact n_max(Q_p^3, gamma > 1) = p + 1 for every odd prime p."
+}

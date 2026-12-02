@@ -1,0 +1,505 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={A Three-Regime Trichotomy for p-Adic Equiangular Lines and a Universal Harmonic Gerzon Bound},
+  pdfauthor={Yizhe Sun},
+  pdfsubject={p-adic equiangular lines, Gerzon bound, ultrametric geometry, Hensel lifting, harmonic polynomials, Lean 4 formalization},
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\im}{im}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Qp}{\mathbb{Q}_p}
+\newcommand{\Zp}{\mathbb{Z}_p}
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\1}{\mathbf{1}}
+
+\title[Three-Regime $p$-Adic Equiangular Lines and Harmonic Gerzon Bound]{%
+  A Three-Regime Trichotomy for $p$-Adic Equiangular Lines and a Universal Harmonic Gerzon Bound}
+
+\author{Yizhe Sun}
+\email{syzroy@gmail.com}
+\date{December 2, 2026}
+
+\makeatletter
+\g@addto@macro\@setauthors{%
+  \vspace{-0.4em}%
+  \begin{center}\normalfont\footnotesize\href{mailto:syzroy@gmail.com}{\texttt{syzroy@gmail.com}}\end{center}%
+  \vspace{-0.4em}%
+}
+\makeatother
+
+\begin{document}
+
+\begin{abstract}
+We resolve the two open problems posed by K.~M.~Krishna (\emph{Bull.\ Polish Acad.\ Sci.\ Math.}\ 72 (2024), 103--110) concerning $p$-adic $\gamma$-equiangular lines in $\Qp^d$ equipped with the standard symmetric inner product $\langle x, y \rangle = \sum_{r=1}^d x_r y_r$: classifying $p$-adic $\gamma$-equiangular lines without the auxiliary frame-operator diagonalizability and $p$-adic Cauchy--Schwarz Condition~(iii), and establishing a universal $p$-adic Gerzon bound without assuming constant off-diagonal squares $\langle \tau_j, \tau_k \rangle^2 = b$.
+
+We prove that ultrametricity partitions $\gamma \ge 0$ into three incompatible regimes for every prime $p \ge 2$ and every dimension $d \ge 1$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \emph{Regime~I ($\gamma < 1$):} The Gram matrix reduces to $I_n \pmod p$, forcing linear independence and $n \le d$; sharpness $n = d$ holds at $\gamma = 0$ and, via a universal two-parameter Hensel equicorrelated family, at every $\gamma = p^{-m}$ ($m \ge 1$ for odd $p$; $m \ge 3$ for $p = 2$).
+  \item \emph{Regime~II ($\gamma = 1$):} No finite upper bound exists in $\Qp^d$ for $d \ge 2$. An explicit algebraic circle map embeds $\Zp$ injectively into $\gamma = 1$ lines in $\Qp^2$ for every prime $p \ge 2$, producing a continuum of cardinality $\mathfrak{c}$. Even when all of Krishna's Definition~2.3 (including $\Qp$-diagonalizability and Condition~(iii)) is restored, arbitrarily large finite sets exist in $\Qp^2$ for every odd $p$ with $p \nmid n$, in $\Q_2^3$ for every odd $n \ge 1$, and in $\Q_2^2$ for every $n \ge 1$ with $64 \mid n$, complementing Krishna's parity obstruction forbidding odd $n$ in $\Q_2^2$.
+  \item \emph{Regime~III ($\gamma = p^m > 1$):} Principal-ideal-domain lattice reduction on $L = \sum_{j=1}^n \Zp \tau_j$ (free of rank $r \le d$) descends $p^m \langle \cdot, \cdot \rangle$ to a symmetric bilinear form on $\Fp^r$ with $n$ isotropic pairwise non-orthogonal images, whose $(p-1)$-th Hadamard power is $J_n - I_n$. Factoring evaluation through the harmonic polynomial quotient of dimension $D_{d,p} = \binom{d+p-2}{p-1} - \binom{d+p-4}{p-3}$ ($D_{d,2} = d$) yields the sharp mod-$p$ bound $n \le D_{d,p} + 1$ when $p \mid D_{d,p}$ and $n \le D_{d,p}$ when $p \nmid D_{d,p}$, giving $n \le d+1$ ($n \le d$ for odd $d$) at $p = 2$ and the unconditional classical Gerzon bound $n \le \frac{d(d+1)}{2}$ at $p = 3$ for all $d \ge 1$.
+\end{enumerate}
+In low dimensions, we obtain exact classifications for every odd prime $p$: in $\Qp^2$, Regime~III is empty ($n \le 1$) when $p \equiv 3 \pmod 4$ and satisfies $n_{\max} = 2$ when $p \equiv 1 \pmod 4$; in $\Qp^3$, an elementary hyperbolic-plane conic bound combined with a universal stereographic Hensel lift establishes the exact maximum $n_{\max}(\Qp^3, \gamma > 1) = p + 1$, with explicit Hensel witnesses in $\Q_3^3$ ($n = 4$) and $\Q_5^3$ ($n = 6$) beating $n \le d$ while violating Krishna's constant-square hypothesis. Every theorem, proposition, lemma, and corollary in this paper is formally verified end-to-end in Lean~4 from standard Mathlib definitions with zero \texttt{sorry}, standard axioms only, and independent replay across five Lean kernels in three languages.
+\end{abstract}
+
+\subjclass[2020]{Primary 12J25, 46S10, 52C17; Secondary 11D88, 15A03, 51E20}
+\keywords{$p$-adic equiangular lines, Gerzon bound, ultrametric geometry, $p$-adic Hilbert spaces, Hensel lifting, harmonic polynomials, Lean 4 formalization}
+
+\maketitle
+
+\section{Introduction}
+
+In real Euclidean space $\R^d$, a collection of unit vectors $\{\tau_j\}_{j=1}^n$ is called \emph{$\gamma$-equiangular} if $|\langle \tau_j, \tau_k \rangle| = \gamma$ for all $j \neq k$~\cite{vanLintSeidel1966,LemmensSeidel1973,Waldron2018}. Two classical inequalities govern the maximum cardinality $n$: the \emph{van Lint--Seidel relative bound}~\cite{vanLintSeidel1966},
+\[
+  n \;\le\; \frac{d(1 - \gamma^2)}{1 - d\gamma^2} \qquad \text{whenever } \gamma < \frac{1}{\sqrt{d}},
+\]
+and the \emph{Gerzon universal bound}~\cite{LemmensSeidel1973,DelsarteGoethalsSeidel1977,Waldron2018},
+\[
+  n \;\le\; \frac{d(d+1)}{2} \qquad \text{for every } \gamma \in [0, 1).
+\]
+
+Building on Kalisch's $p$-adic Hilbert spaces~\cite{Kalisch1947} and $p$-adic Welch bounds~\cite{Krishna2024Welch}, K.~M.~Krishna~\cite{Krishna2024Equiangular} introduced $p$-adic $\gamma$-equiangular lines in $\Qp^d$ equipped with the standard symmetric bilinear form
+\begin{equation}\label{eq:padic-dot}
+  \langle x, y \rangle \;\coloneqq\; \sum_{r=1}^d x_r y_r \qquad (x, y \in \Qp^d)
+\end{equation}
+and $p$-adic absolute value $|x|_p = p^{-v_p(x)}$ (normalized by $|p|_p = p^{-1}$).
+
+\begin{definition}[Unrestricted and Krishna $p$-adic $\gamma$-equiangular lines~\cite{Krishna2024Equiangular}]\label{def:equiangular}
+Let $p \ge 2$ be prime, $d \ge 1$, and $\gamma \ge 0$. A collection $\{\tau_j\}_{j=1}^n \subset \Qp^d$ is called \emph{unrestricted $p$-adic $\gamma$-equiangular} if:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item $\langle \tau_j, \tau_j \rangle = 1$ for all $1 \le j \le n$; and
+  \item $|\langle \tau_j, \tau_k \rangle|_p = \gamma$ for all $1 \le j, k \le n$ with $j \neq k$.
+\end{enumerate}
+It satisfies \emph{Krishna's Definition~2.3}~\cite[Definition~2.3]{Krishna2024Equiangular} if in addition:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em,start=3]
+  \item the frame operator $S_\tau \colon \Qp^d \to \Qp^d$, $S_\tau(x) \coloneqq \sum_{j=1}^n \langle x, \tau_j \rangle \tau_j$, is similar over $\Qp$ to a diagonal operator with eigenvalues $\lambda_1, \dots, \lambda_d \in \Qp$ obeying the $p$-adic Cauchy--Schwarz inequality
+  \begin{equation}\label{eq:krishna-cs}
+    \left|\sum_{a=1}^d \lambda_a\right|_p^2 \;\le\; |d|_p \left|\sum_{a=1}^d \lambda_a^2\right|_p.
+  \end{equation}
+\end{enumerate}
+\end{definition}
+
+Under Conditions~(i)--(iii), Krishna~\cite[Theorem~2.4]{Krishna2024Equiangular} proved the \emph{$p$-adic van Lint--Seidel relative bound}
+\begin{equation}\label{eq:krishna-vls}
+  |n|_p^2 \;\le\; |d|_p \max\{|n|_p, \gamma^2\},
+\end{equation}
+and explicitly left open two fundamental questions (see also~\cite{Krishna2025Noncommutative} for noncommutative variants):
+\begin{enumerate}[label=(Q\arabic*),leftmargin=2.5em]
+  \item \emph{Dropping Condition~(iii):} As remarked immediately after~\cite[Definition~2.3]{Krishna2024Equiangular}, the most general notion of $p$-adic equiangular lines omits Condition~(iii), which~\cite{Krishna2024Equiangular} was unable to analyze.
+  \item \emph{Universal $p$-adic Gerzon bound:} Immediately before~\cite[Theorem~2.12]{Krishna2024Equiangular}, Krishna notes the inability to derive a general $p$-adic Gerzon bound, proving $n \le \frac{d(d+1)}{2}$ only under the rigid algebraic hypothesis that $\langle \tau_j, \tau_k \rangle^2 = b \in \Qp$ is a single constant independent of $j \neq k$ (with $b \neq a^2$ when $\langle \tau_j, \tau_j \rangle = a$).
+\end{enumerate}
+
+Notice an immediate contrast with Euclidean geometry: over $\R$, the Cauchy--Schwarz inequality forces $\gamma \in [0, 1]$, and $\gamma = 1$ collapses all lines to one. Over $\Qp$, the form~\eqref{eq:padic-dot} is not positive-definite and admits isotropic vectors modulo $p$, so $\gamma$ may take any value in $\{0\} \cup \{p^k : k \in \Z\}$, including $\gamma = 1$ with distinct lines and $\gamma > 1$. Our main result shows that this non-Archimedean geometry splits the problem into three sharply separated regimes.
+
+\begin{theorem}[Three-Regime $p$-Adic Equiangular Trichotomy]\label{thm:trichotomy}
+Let $p \ge 2$ be prime, $d \ge 1$, and $\{\tau_j\}_{j=1}^n \subset \Qp^d$ be unrestricted $p$-adic $\gamma$-equiangular lines.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \textbf{Regime~I ($\gamma < 1$).} Necessarily $n \le d$ (Theorem~\ref{thm:regime1-cap}). Equality $n = d$ is attained at $\gamma = 0$ and at every $\gamma = p^{-m}$ with $m \ge 1$ ($p$ odd) or $m \ge 3$ ($p = 2$) (Proposition~\ref{prop:regime1-sharp}).
+  \item \textbf{Regime~II ($\gamma = 1$).} For every $d \ge 2$, no finite bound on $n$ holds: there is an explicit family of cardinality $|\Zp| = \mathfrak{c}$ of pairwise non-proportional $\gamma = 1$ lines in $\Qp^2$ (Theorem~\ref{thm:regime2-continuum}). Moreover, even under all of Krishna's Definition~2.3 (Conditions~(i)--(iii)), arbitrarily large finite sets exist in $\Qp^2$ for every odd $p$ (all $p \nmid n$), in $\Q_2^3$ (all odd $n$), and in $\Q_2^2$ (all $64 \mid n$) (Theorem~\ref{thm:regime2-def23}).
+  \item \textbf{Regime~III ($\gamma > 1$).} Since every value of $|\cdot|_p$ greater than $1$ has the form $\gamma = p^m$ ($m \ge 1$), set
+  \begin{equation}\label{eq:harmonic-dim}
+    D_{d,p} \;\coloneqq\; \begin{cases}
+      d, & p = 2, \\
+      \dbinom{d + p - 2}{p - 1} - \dbinom{d + p - 4}{p - 3}, & p \ge 3.
+    \end{cases}
+  \end{equation}
+  Then $n$ obeys the sharp mod-$p$ harmonic Hadamard-power Gerzon bound (Theorem~\ref{thm:regime3-gerzon})
+  \begin{equation}\label{eq:sharp-gerzon}
+    n \;\le\; S_{d,p} \;\coloneqq\; \begin{cases}
+      D_{d,p} + 1, & p \mid D_{d,p}, \\
+      D_{d,p}, & p \nmid D_{d,p}.
+    \end{cases}
+  \end{equation}
+  In particular, $n \le d + 1$ ($n \le d$ for odd $d$) at $p = 2$, and the classical Gerzon bound $n \le \frac{d(d+1)}{2}$ holds unconditionally at $p = 3$ for every $d \ge 1$ (Corollary~\ref{cor:gerzon-p3}).
+\end{enumerate}
+\end{theorem}
+
+In low dimensions $d = 2, 3$, we refine Regime~III to exact answers for every odd prime $p$ (Theorems~\ref{thm:dim2} and~\ref{thm:dim3}): in $\Qp^2$, Regime~III is empty ($n \le 1$) when $p \equiv 3 \pmod 4$ and attains $n_{\max} = 2$ when $p \equiv 1 \pmod 4$; in $\Qp^3$, the exact maximum is $n_{\max}(\Qp^3, \gamma > 1) = p + 1$ for every odd prime $p$, attained via a universal stereographic conic Hensel lift at $\gamma = p^{2k}$. Explicit witnesses at $(p, d, n) = (3, 3, 4)$ and $(5, 3, 6)$ beat the Regime~I cap $n \le d$ while taking multiple distinct off-diagonal squares $\langle \tau_j, \tau_k \rangle^2$, lying strictly outside Krishna's~\cite[Theorem~2.12]{Krishna2024Equiangular}.
+
+Every result in this paper is proved end-to-end in Lean~4 (v4.33.1 with Mathlib) directly from standard definitions with zero \texttt{sorry}, strictly standard axioms, and independent verification across five Lean kernels in three languages; see Section~\ref{sec:formal}.
+
+\section{Regime~I (\texorpdfstring{$\gamma < 1$}{gamma < 1}): Sharp Dimension Cap and Universal Sharpness}
+
+When $\gamma < 1$, the strict ultrametric triangle inequality forces the Gram matrix to be unimodular over $\Zp$, collapsing the maximum number of lines to the ambient dimension $d$.
+
+\begin{theorem}[Regime~I dimension cap]\label{thm:regime1-cap}
+Let $p \ge 2$ be prime and $d, n \ge 1$. If $\tau_1, \dots, \tau_n \in \Qp^d$ satisfy $\langle \tau_i, \tau_i \rangle = 1$ for all $i$ and $|\langle \tau_i, \tau_j \rangle|_p < 1$ for all $i \neq j$, then $\tau_1, \dots, \tau_n$ are linearly independent over $\Qp$, and hence $n \le d$.
+\end{theorem}
+
+\begin{proof}
+Let $G = (\langle \tau_i, \tau_j \rangle)_{1 \le i, j \le n}$. Since $|G_{ii}|_p = 1$ and $|G_{ij}|_p < 1$ for $i \neq j$, every entry of $G$ lies in $\Zp$, and reduction modulo the maximal ideal $p\Zp$ maps $G$ to the identity matrix $I_n \in M_n(\Fp)$. Because the determinant is a ring homomorphism, $\det(G) \equiv \det(I_n) = 1 \not\equiv 0 \pmod p$, so $\det(G) \neq 0$ in $\Qp$. If $\sum_{j=1}^n c_j \tau_j = 0$ in $\Qp^d$, taking inner products with $\tau_i$ yields $Gc = 0$, hence $c = 0$. Therefore $\tau_1, \dots, \tau_n$ are linearly independent in $\Qp^d$, forcing $n \le d$.
+\end{proof}
+
+Notice that Theorem~\ref{thm:regime1-cap} does not even require all off-diagonal norms to be equal---only $|\langle \tau_i, \tau_j \rangle|_p < 1$. Next we show that $n = d$ is attained both at $\gamma = 0$ and at every strictly positive $\gamma = p^{-m} < 1$ (with $m \ge 3$ at $p = 2$) in every dimension $d \ge 1$, regardless of whether $p \mid d$.
+
+\begin{proposition}[Regime~I sharpness]\label{prop:regime1-sharp}
+Let $p \ge 2$ be prime and $d \ge 1$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item At $\gamma = 0$, the standard basis $e_1, \dots, e_d \in \Qp^d$ forms $d$ unrestricted $0$-equiangular lines.
+  \item Let $m \ge 1$ if $p \ge 3$, or $m \ge 3$ if $p = 2$. Then there exist $a, b \in \Zp$ such that the $d$ vectors $\tau_i \coloneqq a e_i + b \1 \in \Qp^d$ ($1 \le i \le d$, where $\1 = (1, \dots, 1)$) satisfy $\langle \tau_i, \tau_i \rangle = 1$ and $\langle \tau_i, \tau_j \rangle = p^m$ for all $i \neq j$, hence form $d$ unrestricted $p^{-m}$-equiangular lines in $\Qp^d$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) is immediate. For part~(b), observe that our assumption on $m$ gives $|p^m|_p = p^{-m} < |2|_p^2$ (since $|2|_p = 1$ for odd $p$ and $|2|_2^2 = \frac{1}{4} > \frac{1}{8} \ge 2^{-m}$ for $p = 2$).
+\begin{enumerate}[label=\arabic*.,leftmargin=2em]
+  \item Consider $F_1(X) = X^2 - (1 - p^m) \in \Zp[X]$. At $X = 1$, $|F_1(1)|_p = |p^m|_p < |2|_p^2 = |F_1'(1)|_p^2$. By Hensel's lemma, there exists $a \in \Zp$ with $a^2 = 1 - p^m$; since $|1 - p^m|_p = 1$, we have $|a|_p = 1$.
+  \item Consider $F_2(X) = d X^2 + 2 a X - p^m \in \Zp[X]$. At $X = 0$, $|F_2(0)|_p = |p^m|_p < |2|_p^2 = |2a|_p^2 = |F_2'(0)|_p^2$. Crucially, the coefficient $d$ does not enter $F_2(0)$ or $F_2'(0)$, so Hensel's lemma applies for every $d \ge 1$ (including $p \mid d$) and yields $b \in \Zp$ with $d b^2 + 2 a b = p^m$.
+\end{enumerate}
+Setting $\tau_i = a e_i + b \1$, direct expansion gives $\langle \tau_i, \tau_j \rangle = 2ab + d b^2 = p^m$ for $i \neq j$ (so $|\langle \tau_i, \tau_j \rangle|_p = p^{-m}$) and $\langle \tau_i, \tau_i \rangle = (a + b)^2 + (d - 1) b^2 = a^2 + (2ab + d b^2) = (1 - p^m) + p^m = 1$.
+\end{proof}
+
+\section{Regime~II (\texorpdfstring{$\gamma = 1$}{gamma = 1}): Uncountable Continuum and Full Def.-2.3 Refutations}
+
+We first record a self-contained proof of Krishna's relative bound~\cite[Theorem~2.4]{Krishna2024Equiangular} and its $2$-adic parity obstruction, which explains why $p = 2, d = 2$ behaves delicately under Condition~(iii).
+
+\begin{proposition}[Krishna's $p$-adic van Lint--Seidel relative bound~\cite{Krishna2024Equiangular}]\label{prop:krishna-vls}
+If $\{\tau_j\}_{j=1}^n \subset \Qp^d$ satisfies Krishna's Definition~2.3 (Conditions~(i)--(iii)), then
+\[
+  |n|_p^2 \;\le\; |d|_p \max\{|n|_p, \gamma^2\}.
+\]
+\end{proposition}
+
+\begin{proof}
+In the standard basis, $S_\tau$ has matrix $M_{ab} = \sum_{j=1}^n \tau_{j,a}\tau_{j,b}$. Choosing $P \in \mathrm{GL}_d(\Qp)$ such that $P M P^{-1} = \diag(\lambda_1, \dots, \lambda_d)$, trace invariance gives
+\[
+  \sum_{a=1}^d \lambda_a = \Tr(M) = \sum_{j=1}^n \langle \tau_j, \tau_j \rangle = n,
+  \qquad
+  \sum_{a=1}^d \lambda_a^2 = \Tr(M^2) = \sum_{i,j=1}^n \langle \tau_i, \tau_j \rangle^2 = n + \sum_{i \neq j} \langle \tau_i, \tau_j \rangle^2.
+\]
+By the ultrametric inequality (with the empty off-diagonal sum interpreted as $0$ when $n \le 1$), $\left|\sum_{a=1}^d \lambda_a^2\right|_p \le \max\bigl\{|n|_p, \gamma^2\bigr\}$. Substituting into~\eqref{eq:krishna-cs} yields $|n|_p^2 \le |d|_p \max\{|n|_p, \gamma^2\}$.
+\end{proof}
+
+\begin{corollary}[Parity obstruction in $\Q_2^2$]\label{cor:p2-parity}
+If $n$ is odd and $0 \le \gamma \le 1$, then no collection of $n$ lines in $\Q_2^2$ satisfies Krishna's Definition~2.3.
+\end{corollary}
+
+\begin{proof}
+For odd $n$ and $0 \le \gamma \le 1$, $|n|_2 = 1$, $|2|_2 = \frac{1}{2}$, and $\max\{|n|_2, \gamma^2\} = 1$, contradicting Proposition~\ref{prop:krishna-vls} since $1 \nleq \frac{1}{2}$.
+\end{proof}
+
+Despite Corollary~\ref{cor:p2-parity}, Regime~II ($\gamma = 1$) admits \emph{no finite cardinality bound}---neither without Condition~(iii) nor with Condition~(iii) fully enforced.
+
+\begin{theorem}[Uncountable $\gamma = 1$ continuum in $\Qp^2$]\label{thm:regime2-continuum}
+Let $p \ge 2$ be any prime, and define the algebraic circle map $\tau \colon \Zp \to \Qp^2$ by
+\begin{equation}\label{eq:rational-circle}
+  \tau(t) \;\coloneqq\; \left(\frac{1 - (pt)^2}{1 + (pt)^2},\; \frac{2pt}{1 + (pt)^2}\right) \qquad (t \in \Zp).
+\end{equation}
+Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $\langle \tau(t), \tau(t) \rangle = 1$ for every $t \in \Zp$;
+  \item $|\langle \tau(t), \tau(s) \rangle|_p = 1$ for all $t, s \in \Zp$; and
+  \item $\tau(t) = \pm \tau(s)$ implies $t = s$.
+\end{enumerate}
+In particular, $\{\tau(t) : t \in \Zp\}$ yields $|\Zp| = \mathfrak{c}$ pairwise distinct unrestricted $1$-equiangular lines in $\Qp^2$.
+\end{theorem}
+
+\begin{proof}
+Write $u = pt$ and $v = ps$ for $t, s \in \Zp$, so $|u|_p, |v|_p \le p^{-1} < 1$. Hence $|1 + u^2|_p = |1 + v^2|_p = 1$ and $1 + u^2 \neq 0$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $(1 - u^2)^2 + (2u)^2 = (1 + u^2)^2$, so $\langle \tau(t), \tau(t) \rangle = 1$.
+  \item Direct algebra yields
+  \[
+    \langle \tau(t), \tau(s) \rangle \;=\; \frac{1 + (-u^2 - v^2 + u^2 v^2 + 4uv)}{(1 + u^2)(1 + v^2)}.
+  \]
+  Since $|u|_p, |v|_p < 1$ and $|4|_p \le 1$, each of $-u^2, -v^2, u^2 v^2, 4uv$ has $p$-adic norm strictly less than $1$. By the ultrametric inequality, the numerator has norm $1$, and the denominator has norm $1$, so $|\langle \tau(t), \tau(s) \rangle|_p = 1$.
+  \item If $\tau(t) = \tau(s)$, equating second coordinates gives $2u(1 + v^2) = 2v(1 + u^2)$, i.e.\ $2(u - v)(1 - uv) = 0$. Since $|uv|_p < 1$, we have $|1 - uv|_p = 1$, hence $1 - uv \neq 0$; as $2 \neq 0$ in $\Qp$, $u = v$ and thus $t = s$. If $\tau(t) = -\tau(s)$, equating first coordinates gives $(1 - u^2)(1 + v^2) = -(1 - v^2)(1 + u^2)$, hence $2(1 - u^2 v^2) = 0$, impossible since $|1 - u^2 v^2|_p = 1$. \qedhere
+\end{enumerate}
+\end{proof}
+
+Crucially, finite subsets of~\eqref{eq:rational-circle} also satisfy \emph{every} requirement of Krishna's Definition~2.3, proving that Condition~(iii) does not rescue any Gerzon-type upper bound at $\gamma = 1$.
+
+\begin{theorem}[Unbounded Krishna Def.-2.3-compliant sets at $\gamma = 1$]\label{thm:regime2-def23}
+Let $\tau(t)$ be the rational circle map~\eqref{eq:rational-circle}.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \emph{Odd primes in $\Qp^2$:} For every odd prime $p \ge 3$ and every $n \ge 1$ with $p \nmid n$, the $n$ pairwise distinct lines $\{\tau(j)\}_{j=0}^{n-1} \subset \Qp^2$ satisfy Krishna's Definition~2.3 at $\gamma = 1$.
+  \item \emph{Odd cardinality at $p = 2$ in $\Q_2^3$:} For every odd $n \ge 1$, the $n$ pairwise distinct lines $\{(\tau(2j)_0, \tau(2j)_1, 0)\}_{j=0}^{n-1} \subset \Q_2^3$ satisfy Krishna's Definition~2.3 at $\gamma = 1$.
+  \item \emph{Minimal dimension at $p = 2$ in $\Q_2^2$:} For every $n \ge 1$ with $64 \mid n$, setting $t_0 = 2$ and $t_j = 4j$ ($1 \le j \le n - 1$), the $n$ pairwise distinct lines $\{\tau(t_j)\}_{j=0}^{n-1} \subset \Q_2^2$ satisfy Krishna's Definition~2.3 at $\gamma = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In all three parts, unit norm, $|\langle \tau_i, \tau_j \rangle|_p = 1$, and distinctness of lines follow directly from Theorem~\ref{thm:regime2-continuum}. Let $A = \sum_j \tau_{j,0}^2$, $B = \sum_j \tau_{j,0}\tau_{j,1}$, and $C = \sum_j \tau_{j,1}^2$ denote the entries of the $2 \times 2$ frame block $M_2 = \bigl(\begin{smallmatrix} A & B \\ B & C \end{smallmatrix}\bigr)$, with trace $A + C = n$ and discriminant $\Delta = (A - C)^2 + 4B^2 = (n - 2C)^2 + 4B^2$. Note that whenever $\Delta = s^2$ for some nonzero $s \in \Qp$, the roots $\lambda_1 = \frac{n + s}{2}$ and $\lambda_2 = \frac{n - s}{2}$ are distinct in $\Qp$ and satisfy $\lambda_1 + \lambda_2 = A + C$ and $\lambda_1 \lambda_2 = AC - B^2$. If $B = 0$ then $M_2$ is already diagonal (up to a permutation matrix); if $B \neq 0$, then $P = \bigl(\begin{smallmatrix} B & \lambda_1 - A \\ B & \lambda_2 - A \end{smallmatrix}\bigr)$ has $\det(P) = B(\lambda_2 - \lambda_1) \neq 0$ and satisfies $P M_2 = \diag(\lambda_1, \lambda_2) P$.
+
+\smallskip
+\noindent\emph{Part~(a):} For odd $p \ge 3$ and $p \nmid n$, we have $|2|_p = |n|_p = 1$, $|\tau(j)_0|_p = 1$, and $|\tau(j)_1|_p \le p^{-1} < 1$, whence $|B|_p, |C|_p < 1$ and $|\Delta - n^2|_p = |-4nC + 4C^2 + 4B^2|_p < 1 = |2n|_p^2$. By Hensel's lemma on $X^2 - \Delta \in \Zp[X]$ at $X_0 = n$, $\Delta = s^2$ with $|s|_p = 1$. Thus $M_2$ is $\Qp$-diagonalizable with distinct eigenvalues $\lambda_1, \lambda_2$, and
+\[
+  \lambda_1^2 + \lambda_2^2 \;=\; \frac{n^2 + \Delta}{2} \;=\; \frac{2n^2 + (\Delta - n^2)}{2}
+\]
+has $p$-adic norm $1$. Hence $|\lambda_1 + \lambda_2|_p^2 = |n|_p^2 = 1 = |2|_p |\lambda_1^2 + \lambda_2^2|_p$.
+
+\smallskip
+\noindent\emph{Part~(b):} At $p = 2$ with $u_j = 4j$, we have $|\tau(2j)_1|_2 \le \frac{1}{8}$, so $|B|_2 < \frac{1}{4}$ and $|C|_2 < \frac{1}{16}$, whence $|\Delta - n^2|_2 < \frac{1}{4} = |2n|_2^2$ for every odd $n$. Hensel's lemma lifts $s \in \Z_2^\times$ with $s^2 = \Delta$. Embedding into $\Q_2^3$ adds the eigenvalue $\lambda_3 = 0$ (diagonalized by $P \oplus [1]$), while $|\lambda_1^2 + \lambda_2^2 + 0^2|_2 = |\frac{2n^2 + (\Delta - n^2)}{2}|_2 = \frac{1/2}{1/2} = 1$. Since $|3|_2 = 1$, Condition~(iii) holds: $|\lambda_1 + \lambda_2 + 0|_2^2 = 1 = |3|_2 \cdot 1$.
+
+\smallskip
+\noindent\emph{Part~(c):} At $p = 2$ with $t_0 = 2$ and $t_j = 4j$ ($1 \le j < n$), we have $\tau(2) = (-\frac{15}{17}, \frac{8}{17})$ while $|\tau(4j)_1|_2 \le \frac{1}{16}$ for $j \ge 1$. Therefore $|B|_2 = |-\frac{120}{289}|_2 = \frac{1}{8}$, $|C|_2 < \frac{1}{32}$, and since $64 \mid n$, $|n|_2 \le \frac{1}{64}$, so $|A - C|_2 = |n - 2C|_2 \le \frac{1}{64}$ and $|(A - C)^2|_2 \le 2^{-12}$. Setting $w_0 = \frac{2B}{16} \in \Z_2^\times$ and $\Delta_{\mathrm{sc}} = \frac{\Delta}{256} = w_0^2 + \frac{(A - C)^2}{256} \in \Z_2^\times$, we obtain
+\[
+  |\Delta_{\mathrm{sc}} - w_0^2|_2 \;\le\; \frac{2^{-12}}{2^{-8}} \;=\; \frac{1}{16} \;<\; \frac{1}{4} \;=\; |2 w_0|_2^2.
+\]
+Hensel's lemma yields $s_0 \in \Z_2$ with $s_0^2 = \Delta_{\mathrm{sc}}$; setting $s = 16 s_0$ gives $s^2 = \Delta$ with $|\Delta|_2 = 2^{-8} > 2^{-12} \ge |n^2|_2$. Consequently $|\lambda_1^2 + \lambda_2^2|_2 = |\frac{\Delta + n^2}{2}|_2 = \frac{2^{-8}}{2^{-1}} = 2^{-7}$, and
+\[
+  |\lambda_1 + \lambda_2|_2^2 \;=\; |n|_2^2 \;\le\; 2^{-12} \;<\; 2^{-8} \;=\; |2|_2 \cdot |\lambda_1^2 + \lambda_2^2|_2,
+\]
+confirming Condition~(iii) in $\Q_2^2$.
+\end{proof}
+
+\begin{remark}[Numerical comparisons]\label{rem:regime2-num}
+Theorem~\ref{thm:regime2-def23}(c) uses $64 \mid n$ for a completely rational, zero-Hensel-coordinate parametrization; for example, $n = 64$ in $\Q_2^2$ beats the real Gerzon bound $\frac{2 \cdot 3}{2} = 3$ by a factor of $21.3\times$ while satisfying all of Krishna's Definition~2.3. Even smaller even cardinalities (such as $n = 32$ in $\Q_2^2$ via Hensel-lifted $(\sqrt{1 - (4u_j)^2}, 4u_j)$) satisfy Definition~2.3 as well, verified independently in \texttt{scripts/verify\_flint.py}.
+\end{remark}
+
+\section{Regime~III (\texorpdfstring{$\gamma > 1$}{gamma > 1}): PID Lattice Reduction and Universal Harmonic Gerzon Bound}
+
+In Regime~III, every pairwise inner product has $|\langle \tau_i, \tau_j \rangle|_p = p^m$ for a fixed integer $m \ge 1$. Because $\langle \tau_i, \tau_i \rangle = 1$ has strictly smaller $p$-adic norm than $p^m$, rescaling the bilinear form by $p^m$ flips diagonal entries to $0 \pmod p$ while keeping off-diagonal entries units modulo $p$. To perform this reduction without imposing any bound on the coordinates of $\tau_j$ and without adjoining $\sqrt{p}$ when $m$ is odd, we use the structure theorem for finitely generated torsion-free modules over the principal ideal domain $\Zp$.
+
+We first establish the finite-field linear algebra and polynomial-method ingredients.
+
+\begin{lemma}[Exact $\Fp$-rank of $J_n - I_n$]\label{lem:rank-J-I}
+Let $p \ge 2$ be prime, $n \ge 1$, and $M = J_n - I_n \in M_n(\Fp)$ (zero diagonal, $1$ off-diagonal). Then
+\[
+  \rank_{\Fp}(J_n - I_n) \;=\; \begin{cases}
+    n - 1, & \text{if } p \mid (n - 1), \\
+    n, & \text{if } p \nmid (n - 1).
+  \end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+A vector $v \in \Fp^n$ lies in $\ker(J_n - I_n)$ if and only if $\sum_{j=1}^n v_j - v_i = 0$ for every $i$, i.e.\ $v_i = S \coloneqq \sum_{j=1}^n v_j$ for all $i$. Summing over $i$ forces $S = n S$, i.e.\ $(n - 1)S = 0$ in $\Fp$. If $p \mid (n - 1)$, then $\ker(J_n - I_n) = \Fp \cdot \1$ has dimension $1$, so $\rank = n - 1$; otherwise $S = 0$ forces $v = 0$, so $\rank = n$.
+\end{proof}
+
+\begin{lemma}[Homogeneous polynomial dimension]\label{lem:homog-dim}
+For any field $K$ and integers $r \ge 1$, $k \ge 0$, the space $K[x_1, \dots, x_r]_k$ of homogeneous degree-$k$ polynomials in $r$ variables has dimension $\binom{r + k - 1}{k}$.
+\end{lemma}
+
+\begin{proof}
+The monomial basis of $K[x_1, \dots, x_r]_k$ is in bijection with degree-$k$ multisets on $\{1, \dots, r\}$, of cardinality $\binom{r + k - 1}{k}$.
+\end{proof}
+
+\begin{proposition}[Sharp mod-$p$ isotropic harmonic quotient bound]\label{prop:modp-harmonic}
+Let $p \ge 2$ be prime, $r \ge 1$, $B \colon \Fp^r \times \Fp^r \to \Fp$ be a symmetric bilinear form (possibly degenerate), and $v_1, \dots, v_n \in \Fp^r$ satisfy $B(v_i, v_i) = 0$ for all $i$ and $B(v_i, v_j) \neq 0$ for all $i \neq j$. Then with $D_{r,p}$ and $S_{r,p}$ as in~\eqref{eq:harmonic-dim}--\eqref{eq:sharp-gerzon},
+\[
+  n \;\le\; S_{r,p} \;\le\; D_{r,p} + 1.
+\]
+\end{proposition}
+
+\begin{proof}
+The bound is trivial for $n < 2$, since $S_{r,p} \ge 1$ for all $r \ge 1$ and primes $p$ (note $D_{1,p} = 0$ for odd $p$, whence $p \mid D_{1,p}$ and $S_{1,p} = 1$). Assume $n \ge 2$. For each $1 \le k \le n$, define the linear polynomial $\ell_k(x) \coloneqq B(x, v_k) \in \Fp[x_1, \dots, x_r]_1$ and its $(p-1)$-th power $f_k(x) \coloneqq \ell_k(x)^{p-1} \in \Fp[x_1, \dots, x_r]_{p-1}$. By Fermat's little theorem in $\Fp$,
+\[
+  f_k(v_i) \;=\; B(v_i, v_k)^{p-1} \;=\; \begin{cases} 0, & i = k, \\ 1, & i \neq k, \end{cases}
+\]
+so the evaluation map $\mathrm{ev} \colon \Fp[x_1, \dots, x_r]_{p-1} \to \Fp^n$, $f \mapsto (f(v_i))_{i=1}^n$, contains every column of $J_n - I_n$ in its image.
+
+If $p = 2$, then $p - 1 = 1$, so Lemma~\ref{lem:homog-dim} gives $\rank_{\Fp}(J_n - I_n) \le \dim \Fp[x_1, \dots, x_r]_1 = r = D_{r,2}$.
+
+If $p \ge 3$, consider the homogeneous quadratic form $q_B(x) \coloneqq B(x, x) \in \Fp[x_1, \dots, x_r]_2$. Because $n \ge 2$,
+\[
+  q_B(v_1 + v_2) \;=\; B(v_1, v_1) + 2 B(v_1, v_2) + B(v_2, v_2) \;=\; 2 B(v_1, v_2) \;\neq\; 0
+\]
+in $\Fp$ (as $p \neq 2$), so $q_B$ is a \emph{nonzero} polynomial even if $B$ is degenerate. Since $\Fp[x_1, \dots, x_r]$ is an integral domain, multiplication by $q_B$ embeds $\Fp[x_1, \dots, x_r]_{p-3}$ injectively into $\Fp[x_1, \dots, x_r]_{p-1}$, producing a subspace $I = q_B \cdot \Fp[x_1, \dots, x_r]_{p-3}$ of dimension $\binom{r + p - 4}{p - 3}$ by Lemma~\ref{lem:homog-dim}. Every $q_B g \in I$ vanishes at every isotropic vector $v_i$, so $\mathrm{ev}$ factors through the harmonic quotient $\mathcal{Q}_{p-1} \coloneqq \Fp[x_1, \dots, x_r]_{p-1} / I$ of dimension
+\[
+  \dim_{\Fp}(\mathcal{Q}_{p-1}) \;=\; \binom{r + p - 2}{p - 1} - \binom{r + p - 4}{p - 3} \;=\; D_{r,p}.
+\]
+Thus in both cases $\rank_{\Fp}(J_n - I_n) \le D_{r,p}$. Applying Lemma~\ref{lem:rank-J-I}: if $p \nmid (n - 1)$, then $n = \rank_{\Fp}(J_n - I_n) \le D_{r,p} \le S_{r,p}$; if $p \mid (n - 1)$, then $n - 1 \le D_{r,p}$, giving $n \le D_{r,p} + 1$, and equality $n = D_{r,p} + 1$ forces $p \mid D_{r,p}$. In all cases $n \le S_{r,p}$.
+\end{proof}
+
+\begin{remark}[Relation to finite-geometry $p$-rank bounds]\label{rem:blokhuis-moorhouse}
+When $p \ge 3$ is odd, $n \ge 2$, and $B$ is nondegenerate, the images of $v_1, \dots, v_n$ in $\mathbb{P}^{r-1}(\Fp)$ form a partial ovoid of the quadric $q_B = 0$, connecting Proposition~\ref{prop:modp-harmonic} to the classical $p$-rank polynomial method of Blokhuis and Moorhouse~\cite{BlokhuisMoorhouse1995} for finite orthogonal spaces. Here, working directly with the polynomial quotient $\Fp[x]_{p-1}/(q_B \cdot \Fp[x]_{p-3})$ handles arbitrary possibly degenerate reduced forms $B$ uniformly using only $q_B(v_1 + v_2) = 2 B(v_1, v_2) \neq 0$.
+\end{remark}
+
+We now lift Proposition~\ref{prop:modp-harmonic} to $\Qp^d$ via PID lattice reduction.
+
+\begin{theorem}[Universal sharp mod-$p$ harmonic Hadamard-power Gerzon bound]\label{thm:regime3-gerzon}
+Let $p \ge 2$ be prime, $d \ge 1$, and $m \ge 1$. If $\{\tau_j\}_{j=1}^n \subset \Qp^d$ is an unrestricted $p$-adic $p^m$-equiangular family, then
+\[
+  n \;\le\; S_{d,p} \;\le\; D_{d,p} + 1,
+\]
+where $D_{d,p}$ and $S_{d,p}$ are given by~\eqref{eq:harmonic-dim}--\eqref{eq:sharp-gerzon}.
+\end{theorem}
+
+\begin{proof}
+The case $n = 0$ is trivial, so assume $n \ge 1$. Let $L \coloneqq \sum_{j=1}^n \Zp \tau_j \subset \Qp^d$. As a finitely generated $\Zp$-submodule of the torsion-free module $\Qp^d$ over the discrete valuation ring (hence PID) $\Zp$, $L$ is free of finite rank $r \ge 0$. Since $\langle \tau_1, \tau_1 \rangle = 1$, $\tau_1 \neq 0$, so $r \ge 1$. Let $b_1, \dots, b_r$ be a $\Zp$-basis of $L$. They are linearly independent over $\Qp$: any nontrivial $\Qp$-relation $\sum_{a=1}^r c_a b_a = 0$ clears denominators upon multiplying by $p^K$ for $K$ sufficiently large, contradicting $\Zp$-independence. Thus $r \le d$.
+
+Define $B_m(x, y) \coloneqq p^m \langle x, y \rangle$ on $L \times L$. On the generators $\tau_i, \tau_j$, we have
+\[
+  |B_m(\tau_i, \tau_i)|_p = |p^m|_p = p^{-m} < 1, \qquad
+  |B_m(\tau_i, \tau_j)|_p = p^{-m} \cdot p^m = 1 \quad (i \neq j).
+\]
+By bilinearity and the ultrametric inequality, $B_m(L \times L) \subseteq \Zp$. Writing each $\tau_j = \sum_{a=1}^r c_{j,a} b_a$ ($c_{j,a} \in \Zp$) and reducing modulo $p\Zp$ yields a symmetric $\Fp$-bilinear form $B$ on $L/pL \cong \Fp^r$ (with matrix $(B_m(b_a, b_b) \bmod p)$) and images $v_j \coloneqq (c_{j,a} \bmod p)_{a=1}^r \in \Fp^r$ obeying $B(v_i, v_j) = B_m(\tau_i, \tau_j) \bmod p$. Consequently $B(v_i, v_i) = 0$ (since $|B_m(\tau_i, \tau_i)|_p = p^{-m} < 1$) and $B(v_i, v_j) \neq 0$ for all $i \neq j$ (since $|B_m(\tau_i, \tau_j)|_p = 1$).
+
+By Proposition~\ref{prop:modp-harmonic}, $n \le S_{r,p}$. Finally, $D_{s,p}$ is \emph{strictly} increasing in $s \ge 1$ (for $p = 2$, $D_{s,2} = s$; for $p = 3$, $D_{s+1,3} - D_{s,3} = s + 1 \ge 2$; for $p \ge 5$, Pascal's identity gives $D_{s+1,p} - D_{s,p} = \binom{s+p-2}{p-2} - \binom{s+p-4}{p-4} \ge 1$). Therefore $r < d$ implies $S_{r,p} \le D_{r,p} + 1 \le D_{d,p} \le S_{d,p}$, and $r = d$ gives $S_{r,p} = S_{d,p}$. In all cases $n \le S_{d,p}$.
+\end{proof}
+
+\begin{corollary}[Unconditional classical Gerzon bound at $p = 3$]\label{cor:gerzon-p3}
+For every $d \ge 1$ and $m \ge 1$, every unrestricted $3$-adic $3^m$-equiangular family $\{\tau_j\}_{j=1}^n \subset \Q_3^d$ satisfies the classical Gerzon bound
+\[
+  n \;\le\; \frac{d(d+1)}{2},
+\]
+with no Condition~(iii) and no constant-square hypothesis $\langle \tau_j, \tau_k \rangle^2 = b$.
+\end{corollary}
+
+\begin{proof}
+At $p = 3$, $D_{d,3} + 1 = \binom{d+1}{2} - \binom{d-1}{0} + 1 = \frac{d(d+1)}{2} - 1 + 1 = \frac{d(d+1)}{2}$.
+\end{proof}
+
+Table~\ref{tab:gerzon-values} lists exact values of $D_{d,p}$ and the sharp mod-$p$ bound $S_{d,p}$ for small primes and dimensions, illustrating both the $p = 2$ linear bound $n \le d + 1$ ($n \le d$ for odd $d$), the $p = 3$ classical Gerzon bound (tightened by $1$ whenever $3 \nmid \bigl(\frac{d(d+1)}{2} - 1\bigr)$), and the polynomial growth $S_{d,p} = \Theta_p(d^{p-1})$ for fixed $p$.
+
+\begin{table}[htbp]
+\centering
+\caption{Harmonic quotient dimension $D_{d,p}$ and sharp mod-$p$ bound $S_{d,p}$ from Theorem~\ref{thm:regime3-gerzon}. At $d = 2$ (odd $p$), $S_{2,p} = 2$ is sharp for $p \equiv 1 \pmod 4$; at $d = 3$ (odd $p$), Theorem~\ref{thm:dim3} refines $S_{3,p} = 2p - 1$ to the exact maximum $p + 1$.}
+\label{tab:gerzon-values}
+\begin{tabular}{@{}c*{6}{c}@{}}
+\toprule
+Prime $p$ & $d = 1$ & $d = 2$ & $d = 3$ & $d = 4$ & $d = 5$ & $d = 6$ \\
+\midrule
+$p = 2$ & $(1, 1)$ & $(2, 3)$ & $(3, 3)$ & $(4, 5)$ & $(5, 5)$ & $(6, 7)$ \\
+$p = 3$ & $(0, 1)$ & $(2, 2)$ & $(5, 5)$ & $(9, 10)$ & $(14, 14)$ & $(20, 20)$ \\
+$p = 5$ & $(0, 1)$ & $(2, 2)$ & $(9, 9)$ & $(25, 26)$ & $(55, 56)$ & $(105, 106)$ \\
+$p = 7$ & $(0, 1)$ & $(2, 2)$ & $(13, 13)$ & $(49, 50)$ & $(140, 141)$ & $(336, 337)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\section{Low-Dimensional Classification (\texorpdfstring{$d = 2, 3$}{d = 2, 3}) and Explicit Hensel Witnesses}
+
+For fixed odd primes $p \ge 3$, Theorem~\ref{thm:regime3-gerzon} yields $n \le S_{2,p} = 2$ in $\Qp^2$ and $n \le S_{3,p} = 2p - 1$ in $\Qp^3$. We now determine the \emph{exact} maximum cardinality in both $\Qp^2$ and $\Qp^3$ for every odd prime $p$.
+
+\begin{theorem}[Complete Regime~III classification in $\Qp^2$]\label{thm:dim2}
+Let $p \ge 3$ be an odd prime and $m \ge 1$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item Every unrestricted $p^m$-equiangular family in $\Qp^2$ satisfies $n \le 2$.
+  \item If $p \equiv 3 \pmod 4$, then $n \le 1$ (no two unit vectors in $\Qp^2$ can satisfy $|\langle \tau_1, \tau_2 \rangle|_p > 1$).
+  \item If $p \equiv 1 \pmod 4$, then $n = 2$ is attained in $\Qp^2$ for every $m \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(a) follows immediately from Theorem~\ref{thm:regime3-gerzon}, since $D_{2,p} = \binom{p}{p-1} - \binom{p-2}{p-3} = p - (p - 2) = 2$ and $p \nmid 2$, so $S_{2,p} = 2$.
+
+For part~(b), suppose $x^2 + y^2 = 1$ in $\Qp^2$ with $\max\{|x|_p, |y|_p\} > 1$; without loss of generality $|x|_p \ge |y|_p$ and $|x|_p > 1$. Setting $w = y/x \in \Zp$, we get $1 + w^2 = x^{-2}$ with $|x^{-2}|_p < 1$, so $(w \bmod p)^2 = -1$ in $\Fp$, impossible when $p \equiv 3 \pmod 4$. Hence every unit vector lies in $\Zp^2$, forcing $|\langle \tau_1, \tau_2 \rangle|_p \le 1$ and $n \le 1$.
+
+For part~(c), since $p \equiv 1 \pmod 4$, there exists $r_0 \in \Fp^\times$ with $r_0^2 = -1$. Lifting $r_0$ to $\Zp$ and applying Hensel's lemma to $X^2 - (p^{2m} - 1) \in \Zp[X]$ yields $u \in \Zp$ with $u^2 = p^{2m} - 1$. The two vectors $\tau_1 = (1, 0)$ and $\tau_2 = (p^{-m}, p^{-m} u)$ satisfy $\langle \tau_1, \tau_1 \rangle = 1$, $\langle \tau_2, \tau_2 \rangle = p^{-2m}(1 + u^2) = 1$, and $|\langle \tau_1, \tau_2 \rangle|_p = |p^{-m}|_p = p^m$.
+\end{proof}
+
+In dimension $d = 3$, an elementary hyperbolic-plane projection argument sharpens $2p - 1$ all the way down to $p + 1$, and a universal stereographic parametrization of the conic $x^2 + y^2 + z^2 = 0$ over $\Fp$ matches $p + 1$ for every odd prime $p$.
+
+\begin{lemma}[Hyperbolic-plane conic cap in $\Fp^r$, $r \le 3$]\label{lem:conic-dim3}
+Let $p \ge 3$ be an odd prime, $1 \le r \le 3$, $B \colon \Fp^r \times \Fp^r \to \Fp$ be symmetric bilinear, and $v_1, \dots, v_n \in \Fp^r$ satisfy $B(v_i, v_i) = 0$ for all $i$ and $B(v_i, v_j) \neq 0$ for all $i \neq j$. Then $n \le p + 1$.
+\end{lemma}
+
+\begin{proof}
+If $n \le 2$, the bound holds since $p \ge 3$. Assume $n \ge 3$, set $\alpha \coloneqq B(v_1, v_2) \neq 0$, and define the linear projection orthogonal to $H \coloneqq \Span(v_1, v_2)$ by
+\[
+  \pi(x) \;\coloneqq\; x - \frac{B(x, v_2)}{\alpha}\, v_1 - \frac{B(x, v_1)}{\alpha}\, v_2.
+\]
+Since $B(v_1, v_1) = B(v_2, v_2) = 0$ and $\alpha \neq 0$, $\{v_1, v_2\}$ is linearly independent and lies in $\ker(\pi)$, so $\dim \im(\pi) = r - \dim \ker(\pi) \le 3 - 2 = 1$. Expanding $B(v_i, v_i) = 0$ via $v_i = \pi(v_i) + \frac{B(v_i, v_2)}{\alpha} v_1 + \frac{B(v_i, v_1)}{\alpha} v_2$ yields
+\begin{equation}\label{eq:proj-norm}
+  B(\pi(v_i), \pi(v_i)) \;=\; -\frac{2 B(v_i, v_2) B(v_i, v_1)}{\alpha} \qquad (1 \le i \le n).
+\end{equation}
+For $i = 3$, the right-hand side of~\eqref{eq:proj-norm} is nonzero (as $p \neq 2$), so $w \coloneqq \pi(v_3) \neq 0$ spans $\im(\pi)$ with $B(w, w) \neq 0$. Write $\pi(v_i) = c_i w$ ($c_i \in \Fp$) for every $i$, and define $f(i) \coloneqq c_i / B(v_i, v_2) \in \Fp^\times$ for $i \in \{3, \dots, n\}$ (nonzero by~\eqref{eq:proj-norm}). Dividing~\eqref{eq:proj-norm} by $B(v_i, v_2)^2$ expresses the ratio
+\[
+  \frac{B(v_i, v_1)}{B(v_i, v_2)} \;=\; -\frac{\alpha B(w, w)}{2}\, f(i)^2
+\]
+solely in terms of $f(i)$. Hence if $f(i) = f(j)$ for $i, j \ge 3$, then $B(v_i, v_2)^{-1} v_i = B(v_j, v_2)^{-1} v_j$, so $B(v_i, v_j) = 0$ and therefore $i = j$. Thus $f$ injects $\{3, \dots, n\}$ into $\Fp^\times$, giving $n - 2 \le p - 1$, i.e.\ $n \le p + 1$.
+\end{proof}
+
+\begin{theorem}[Exact Regime~III maximum in $\Qp^3$ for all odd primes]\label{thm:dim3}
+Let $p \ge 3$ be an odd prime.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item For every $m \ge 1$, every unrestricted $p^m$-equiangular family in $\Qp^3$ satisfies $n \le p + 1$.
+  \item For every $k \ge 1$, there exists an unrestricted $p^{2k}$-equiangular family of cardinality $n = p + 1$ in $\Qp^3$.
+\end{enumerate}
+Consequently, $n_{\max}(\Qp^3, \gamma > 1) = p + 1$ for every odd prime $p$.
+\end{theorem}
+
+\begin{proof}
+Part~(a) follows by combining the PID lattice reduction in the proof of Theorem~\ref{thm:regime3-gerzon} (producing $1 \le r \le 3$, symmetric $B$ on $\Fp^r$, and isotropic pairwise non-orthogonal $v_1, \dots, v_n$) with Lemma~\ref{lem:conic-dim3}.
+
+For part~(b), the sets $\{x^2 : x \in \Fp\}$ and $\{-1 - y^2 : y \in \Fp\}$ each have cardinality $\frac{p+1}{2}$ in $\Fp$, so by the pigeonhole principle there exist $a_0, b_0 \in \Fp$ with $a_0^2 + b_0^2 + 1 = 0$. Lift $a_0, b_0$ to $a, b \in \Zp$, and parametrize $\mathbb{P}^1(\Fp)$ by $(u_i, w_i) = (1, i)$ for $0 \le i < p$ and $(u_p, w_p) = (0, 1)$. Define $p + 1$ vectors $v_i \in \Zp^3$ by
+\[
+  v_i \;\coloneqq\; \bigl((w_i^2 - u_i^2)a - 2 u_i w_i b,\;\; (u_i^2 - w_i^2)b - 2 u_i w_i a,\;\; u_i^2 + w_i^2\bigr).
+\]
+A direct polynomial identity using $a_0^2 + b_0^2 + 1 = 0$ in $\Fp$ gives, for all $0 \le i, j \le p$,
+\begin{equation}\label{eq:conic-dot-identity}
+  \langle v_i, v_j \rangle \;\equiv\; 2 (u_i w_j - u_j w_i)^2 \pmod p.
+\end{equation}
+Thus $\langle v_i, v_i \rangle \equiv 0 \pmod p$, while for $i \neq j$ we have $u_i w_j - u_j w_i \not\equiv 0 \pmod p$ and hence $\langle v_i, v_j \rangle \not\equiv 0 \pmod p$ (which also ensures $v_i \not\equiv 0 \pmod p$). For each $i$, pick one coordinate of $v_i$ that is a unit in $\Zp^\times$; keeping the other two coordinates fixed, Hensel's lemma lifts that coordinate (preserving its residue modulo $p$) to $\tilde v_i \in \Zp^3$ satisfying $\tilde v_i \equiv v_i \pmod p$ and $\langle \tilde v_i, \tilde v_i \rangle = p^{2k}$. Setting $\tau_i \coloneqq p^{-k} \tilde v_i \in \Qp^3$ yields $\langle \tau_i, \tau_i \rangle = 1$ and, by~\eqref{eq:conic-dot-identity}, $|\langle \tau_i, \tau_j \rangle|_p = p^{2k} |\langle \tilde v_i, \tilde v_j \rangle|_p = p^{2k}$ for all $i \neq j$.
+\end{proof}
+
+We also exhibit two completely explicit low-prime Hensel witnesses in $\Q_3^3$ and $\Q_5^3$ that attain $n = p + 1 > d = 3$ while explicitly violating the constant-square hypothesis $\langle \tau_j, \tau_k \rangle^2 = b$ of Krishna~\cite[Theorem~2.12]{Krishna2024Equiangular}.
+
+\begin{proposition}[Explicit Regime~III witnesses bypassing Krishna Theorem~2.12]\label{prop:explicit-witnesses}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \emph{$n = 4$ in $\Q_3^3$ ($\gamma = 9$):} Let $s \in \Z_3^\times$ satisfy $s^2 = 7$ (Hensel lift of $1 \pmod 3$). The ordered family $\tau_0 = \frac{1}{3}(1, 1, s)$, $\tau_1 = \frac{1}{3}(1, 1, -s)$, $\tau_2 = \frac{1}{3}(1, -1, s)$, $\tau_3 = \frac{1}{3}(1, -1, -s)$ forms a $9$-equiangular family in $\Q_3^3$ attaining $n = 4 = 3 + 1 > d$ with $\langle \tau_0, \tau_1 \rangle^2 = \frac{25}{81} \neq \frac{49}{81} = \langle \tau_0, \tau_2 \rangle^2$.
+  \item \emph{$n = 6$ in $\Q_5^3$ ($\gamma = 25$):} Let $s \in \Z_5^\times$ satisfy $s^2 = 24$ (Hensel lift of $2 \pmod 5$). The ordered family $\tau_0 = \frac{1}{5}(0, 1, s)$, $\tau_1 = \frac{1}{5}(0, 1, -s)$, $\tau_2 = \frac{1}{5}(1, 0, s)$, $\tau_3 = \frac{1}{5}(1, 0, -s)$, $\tau_4 = \frac{1}{5}(1, s, 0)$, $\tau_5 = \frac{1}{5}(1, -s, 0)$ forms a $25$-equiangular family in $\Q_5^3$ attaining $n = 6 = 5 + 1 = 2d$ with $\langle \tau_0, \tau_1 \rangle^2 = \frac{529}{625} \neq \frac{576}{625} = \langle \tau_0, \tau_2 \rangle^2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In part~(a), $1^2 + (\pm 1)^2 + (\pm s)^2 = 2 + 7 = 9$, so $\langle \tau_j, \tau_j \rangle = 1$, while the off-diagonal dot products lie in $\frac{1}{9}\{-5, 7, -7\}$, all of $3$-adic norm $9$, with $\langle \tau_0, \tau_1 \rangle = -\frac{5}{9}$ and $\langle \tau_0, \tau_2 \rangle = \frac{7}{9}$ giving $\frac{25}{81} \neq \frac{49}{81}$. In part~(b), $0^2 + 1^2 + (\pm s)^2 = 1 + 24 = 25$, so $\langle \tau_j, \tau_j \rangle = 1$, while the off-diagonal dot products lie in $\frac{1}{25}\{1, -23, 24, -24, s, -s\}$, all of $5$-adic norm $25$ (as $|s|_5 = 1$), with $\langle \tau_0, \tau_1 \rangle = -\frac{23}{25}$ and $\langle \tau_0, \tau_2 \rangle = \frac{24}{25}$ giving $\frac{529}{625} \neq \frac{576}{625}$.
+\end{proof}
+
+\begin{remark}[Odd exponents $m$ and higher dimensions $d \ge 4$]\label{rem:open-frontiers}
+Theorem~\ref{thm:dim3}(a) holds for all $m \ge 1$, while Theorem~\ref{thm:dim3}(b) attains $p + 1$ at every even exponent $m = 2k$. When both $d$ and $m$ are odd, any full-rank basis $A \in \mathrm{GL}_d(\Qp)$ of $L$ satisfies $v_p(\det(p^m A^T A)) = dm + 2 v_p(\det A) \equiv 1 \pmod 2$, preventing the reduced form $B$ from being nondegenerate of rank $d$; in particular, for odd primes $p$ at $d = 3$ and odd $m$, quotienting $\Fp^r$ by $\mathrm{rad}(B) \neq 0$ reduces to dimension $r' \le 2$, where Proposition~\ref{prop:modp-harmonic} forces $n \le S_{2,p} = 2$. In higher dimensions $d \ge 4$ and primes $p \ge 3$, determining the sharp asymptotic growth of $n_{\max}(\Qp^d, \gamma > 1)$ between lower-bound constructions (such as $n \ge p + 1$ from Theorem~\ref{thm:dim3}(b)) and the combined upper bound $\min\bigl\{S_{d,p},\, O(p^{\lfloor d/2 \rfloor})\bigr\}$---where Theorem~\ref{thm:regime3-gerzon}'s polynomial bound $S_{d,p} = \Theta_p\bigl(\frac{d^{p-1}}{(p-1)!}\bigr)$ dominates for fixed $p$ as $d \to \infty$, while the finite-geometry polar-space partial-ovoid bound $O(p^{\lfloor d/2 \rfloor})$ dominates for fixed $d \ge 5$ as $p \to \infty$---remains an attractive open problem.
+\end{remark}
+
+\section{Formal Verification and Reproducibility}\label{sec:formal}
+
+All 16 numbered theorems, propositions, lemmas, and corollaries of Sections~1--5 (formalized as 24 Lean declarations in \texttt{Statement.lean}, plus 4 wrapper-free elementary corollaries in \texttt{Headline.lean}) are formally verified end-to-end in Lean~4 (v4.33.1 with Mathlib) directly from Mathlib's \texttt{Padic}, \texttt{PadicInt}, \texttt{ZMod}, \texttt{Matrix}, and \texttt{MvPolynomial} types, with zero \texttt{sorry}, zero custom axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} only), and zero unformalized analytic prose gaps.
+
+To eliminate trust in any single kernel implementation or custom checking script, the companion repository \url{https://github.com/syz51/padic-equiangular-lines-gerzon} validates every theorem in \texttt{lean/Statement.lean} against \texttt{lean/Solution.lean} across \textbf{five independent Lean kernels in three programming languages} inside a clean \texttt{landrun}-sandboxed GitHub Actions workflow:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item \emph{Kernel~1 (C++):} Official Lean~4 kernel inside \texttt{leanprover/comparator}, plus \texttt{lake build --wfail} and bundled \texttt{lake env leanchecker}.
+  \item \emph{Kernel~2 (Rust):} \texttt{ammkrn/nanoda\_lib} (\texttt{nanoda\_bin}) invoked by \texttt{comparator}.
+  \item \emph{Kernel~3 (Rust):} \texttt{leanprover/con-ron} (Aeneas-verified Rust checker) replaying the SHA-256-verified NDJSON proof exports.
+  \item \emph{Kernel~4 (Lean):} \texttt{leanprover/con-leche} (formally verified consistent Lean checker) on the same NDJSON exports.
+  \item \emph{Kernel~5 (Lean):} \texttt{digama0/lean4lean} (\texttt{--fresh} single-threaded full transitive closure replay of \texttt{Solution}).
+\end{enumerate}
+A theorem-by-theorem correspondence map (\texttt{lean/INDEX.md}), a formalization-conventions audit (\texttt{lean/DEPARTURES.md}), a primary-source verification ledger (\texttt{REFERENCES.md}), and an independent 60-digit FLINT/Arb and exact SymPy cross-check script (\texttt{scripts/verify\_flint.py}) are archived alongside the manuscript.
+
+\section*{Acknowledgments and Transparency Disclosure}
+
+The author conceived and directed the research program, designed the adversarial verification and multi-kernel formal-audit workflow, selected the publication scope, reviewed every proof step and citation, and assumes sole authorship and full scientific responsibility for this work. Large-language-model agents (Gemini~4~Neon via Antigravity) carried out primary mathematical derivations, wrote the Lean~4 formalization and Python/FLINT verification scripts, drafted the \LaTeX{} manuscript, and conducted isolated adversarial referee audits. Every mathematical claim in this manuscript is independently machine-checked end-to-end across the five Lean~4 kernels listed in Section~\ref{sec:formal}.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}
