@@ -10,6 +10,7 @@ authors:
     email: syzroy@gmail.com
     orcid: "https://orcid.org/0009-0005-6505-5461"
 repository-code: "https://github.com/syz51/padic-equiangular-lines-gerzon"
+doi: 10.5281/zenodo.24754215
 # Single SPDX string required by Zenodo InvenioRDM; manuscript text under paper/ is CC-BY-4.0 (see LICENSE).
 license: MIT
 keywords:

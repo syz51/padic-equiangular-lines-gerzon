@@ -1,6 +1,7 @@
 # A Three-Regime Trichotomy for $p$-Adic Equiangular Lines and a Universal Harmonic Gerzon Bound
 
 [![Verification](https://github.com/syz51/padic-equiangular-lines-gerzon/actions/workflows/verify.yml/badge.svg)](https://github.com/syz51/padic-equiangular-lines-gerzon/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24754215.svg)](https://doi.org/10.5281/zenodo.24754215)
 [![License: MIT / CC-BY-4.0](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--4.0-blue.svg)](LICENSE)
 
 This repository contains the manuscript, end-to-end Mathlib-closed Lean 4 formalization (`leanprover/lean4:v4.33.1`, with Mathlib, verified across five independent Lean kernels in three languages), and 60-digit FLINT / SymPy verification suite for:
