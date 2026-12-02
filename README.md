@@ -4,11 +4,9 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24754215.svg)](https://doi.org/10.5281/zenodo.24754215)
 [![License: MIT / CC-BY-4.0](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--4.0-blue.svg)](LICENSE)
 
-**Paper (PDF):** [**`paper/padic-equiangular-lines-gerzon.pdf`**](paper/padic-equiangular-lines-gerzon.pdf) (11 pages, `amsart`) · **Zenodo Preprint (`v1.0.0`):** [`10.5281/zenodo.24754216`](https://doi.org/10.5281/zenodo.24754216) · **5-Minute Lean Audit:** [`lean/Headline.lean`](lean/Headline.lean) · [`lean/Statement.lean`](lean/Statement.lean)
+**[Read the Paper (PDF)](paper/padic-equiangular-lines-gerzon.pdf)** · [Zenodo Preprint (`v1.0.0`)](https://doi.org/10.5281/zenodo.24754216) · [Yizhe Sun](https://orcid.org/0009-0005-6505-5461) (2026)
 
-This repository contains the [compiled manuscript PDF](paper/padic-equiangular-lines-gerzon.pdf), LaTeX source, end-to-end Mathlib-closed Lean 4 formalization (`leanprover/lean4:v4.33.1`, with Mathlib, verified across five independent Lean kernels in three languages), and 60-digit FLINT / SymPy verification suite for:
-
-> **Yizhe Sun** ([ORCID](https://orcid.org/0009-0005-6505-5461)), *A Three-Regime Trichotomy for p-Adic Equiangular Lines and a Universal Harmonic Gerzon Bound* (2026). ([PDF](paper/padic-equiangular-lines-gerzon.pdf) · [Zenodo DOI](https://doi.org/10.5281/zenodo.24754216))
+This repository contains the LaTeX source, end-to-end Mathlib-closed Lean 4 formalization (`leanprover/lean4:v4.33.1`, verified across five independent Lean kernels in three languages — start with [`lean/Headline.lean`](lean/Headline.lean) or [`lean/Statement.lean`](lean/Statement.lean)), and 60-digit FLINT / SymPy verification suite.
 
 ## Main results
 
