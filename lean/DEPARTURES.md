@@ -8,7 +8,7 @@ This document records every subtle difference in notation, formulation, quantifi
 
 ## 1. Frame Operator Similarity Formulation (`SatisfiesKrishnaCondIII`)
 
-- **Paper (Definition 1.1 / Krishna Def. 2.3(iii)):** States that the linear operator $S_\tau(x) = \sum_{j=1}^n \langle x, \tau_j \rangle \tau_j$ on $\mathbb{Q}_p^d$ is similar over $\mathbb{Q}_p$ to a diagonal operator with eigenvalues $\lambda_1, \dots, \lambda_d \in \mathbb{Q}_p$ satisfying $\lvert \sum_{a=1}^d \lambda_a \rvert_p^2 \le \lvert d \rvert_p \lvert \sum_{a=1}^d \lambda_a^2 \rvert_p$.
+- **Paper (Definition 1.1 / Krishna Def. 2.3(iii)):** States that the linear operator $`S_\tau(x) = \sum_{j=1}^n \langle x, \tau_j \rangle \tau_j`$ on $`\mathbb{Q}_p^d`$ is similar over $`\mathbb{Q}_p`$ to a diagonal operator with eigenvalues $`\lambda_1, \dots, \lambda_d \in \mathbb{Q}_p`$ satisfying $`\lvert \sum_{a=1}^d \lambda_a \rvert_p^2 \le \lvert d \rvert_p \lvert \sum_{a=1}^d \lambda_a^2 \rvert_p`$.
 - **Lean (`PadicEquiangular/Defs.lean`):** Represents $S_\tau$ in the standard basis as `frameMatrix τ : Matrix (Fin d) (Fin d) ℚ_[p]` (`(a, b) ↦ ∑ j, τ j a * τ j b`) and states similarity as `IsUnit P.det ∧ P * frameMatrix τ = Matrix.diagonal lam * P`.
 - **Equivalence:** Over a field $\mathbb{Q}_p$, `IsUnit P.det` is equivalent to invertibility of `P`, and right-multiplying by `P⁻¹` gives the exact conjugation `P * frameMatrix τ * P⁻¹ = Matrix.diagonal lam` (used directly inside the proof of `krishna_van_lint_seidel_relative_bound`).
 
@@ -24,20 +24,20 @@ This document records every subtle difference in notation, formulation, quantifi
 
 ## 4. Cardinality of the Regime-II Continuum
 
-- **Paper:** States that `rationalCircle p` embeds $\mathbb{Z}_p$ injectively into the projective space of $\gamma = 1$ equiangular lines in $\mathbb{Q}_p^2$, producing $\lvert \mathbb{Z}_p \rvert = \mathfrak{c}$ distinct lines.
-- **Lean (`regime2_rationalCircle_equiangular_continuum`):** Proves the exact algebraic injection up to sign (`rationalCircle p t = rationalCircle p s ∨ rationalCircle p t = -rationalCircle p s → t = s`) for all `t, s : ℤ_[p]`, together with unit norm and constant off-diagonal norm `1`. The cardinality statement $\lvert \mathbb{Z}_p \rvert = 2^{\aleph_0} = \mathfrak{c}$ is standard for the $p$-adic integers and is not re-proved as a separate cardinal theorem.
+- **Paper:** States that `rationalCircle p` embeds $`\mathbb{Z}_p`$ injectively into the projective space of $\gamma = 1$ equiangular lines in $`\mathbb{Q}_p^2`$, producing $`\lvert \mathbb{Z}_p \rvert = \mathfrak{c}`$ distinct lines.
+- **Lean (`regime2_rationalCircle_equiangular_continuum`):** Proves the exact algebraic injection up to sign (`rationalCircle p t = rationalCircle p s ∨ rationalCircle p t = -rationalCircle p s → t = s`) for all `t, s : ℤ_[p]`, together with unit norm and constant off-diagonal norm `1`. The cardinality statement $`\lvert \mathbb{Z}_p \rvert = 2^{\aleph_0} = \mathfrak{c}`$ is standard for the $p$-adic integers and is not re-proved as a separate cardinal theorem.
 
 ## 5. Regime-II Minimal-Space Witness Parameterization at $p = 2$
 
-- **Paper:** Mentions in Remark 3.5 that the numerical companion (`scripts/verify_flint.py`) also exhibits smaller $2$-adic witnesses such as $n = 32$ via Hensel-lifted $(\sqrt{1 - (4 u_j)^2}, 4 u_j)$, while Theorem 3.4(c) gives the clean all-rational closed-form infinite family $64 \mid n$ (`t_0 = 2`, `t_j = 4 j`) inside `rationalCircle 2`.
+- **Paper:** Mentions in Remark 3.5 that the numerical companion (`scripts/verify_flint.py`) also exhibits smaller $2$-adic witnesses such as $n = 32$ via Hensel-lifted $`(\sqrt{1 - (4 u_j)^2}, 4 u_j)`$, while Theorem 3.4(c) gives the clean all-rational closed-form infinite family $64 \mid n$ (`t_0 = 2`, `t_j = 4 j`) inside `rationalCircle 2`.
 - **Lean (`regime2_def23_compliant_p2_dim2`):** Proves Theorem 3.4(c) for **every** $n \ge 1$ with $64 \mid n$ (and instantiates `n = 64` as Witness 2b). The $n = 32$ Hensel variant is only mentioned as a numerical remark and is not load-bearing for any theorem.
 
 ## 6. Regime-III `d = 3` Sharpness at Odd vs. Even Exponents $m$
 
-- **Paper (Theorem 5.3 & Remark 5.5):** Proves $n \le p + 1$ for **every** $m \ge 1$ (both even and odd) and attains $n = p + 1$ at every **even** exponent $m = 2k \ge 2$ (`γ = p^(2k)`). Remark 5.5 notes that for odd $d$ and odd $m$, $\det(p^m A^T A)$ has odd $p$-adic valuation so the reduced form $B$ cannot be nondegenerate of full rank $r = d$; for odd primes $p$ at $d = 3$ and odd $m$, quotienting by $\mathrm{rad}(B) \neq 0$ forces $n \le S_{2,p} = 2$.
+- **Paper (Theorem 5.3 & Remark 5.5):** Proves $n \le p + 1$ for **every** $m \ge 1$ (both even and odd) and attains $n = p + 1$ at every **even** exponent $m = 2k \ge 2$ (`γ = p^(2k)`). Remark 5.5 notes that for odd $d$ and odd $m$, $`\det(p^m A^T A)`$ has odd $p$-adic valuation so the reduced form $B$ cannot be nondegenerate of full rank $r = d$; for odd primes $p$ at $d = 3$ and odd $m$, quotienting by $`\mathrm{rad}(B) \neq 0`$ forces $`n \le S_{2,p} = 2`$.
 - **Lean:** Proves `regime3_dim3_odd_prime_bound` for ALL $m \ge 1$ and `regime3_dim3_sharp_all_odd_primes` for ALL even $m = 2k$ ($k \ge 1$). The odd-$m$ refinement in Remark 5.5 is stated explicitly as a remark rather than a numbered theorem.
 
 ## 7. Existential Statement Packaging for Explicit Constructions (Propositions 2.2(b) and 5.4)
 
-- **Paper:** Proposition 2.2(b) states the explicit two-parameter Hensel form $\tau_i = a e_i + b \mathbf{1}$ with $a^2 = 1 - p^m$ and $d b^2 + 2ab = p^m$; Proposition 5.4 states the explicit ordered vectors in $\mathbb{Q}_3^3$ ($n = 4$) and $\mathbb{Q}_5^3$ ($n = 6$) together with the exact unequal squares $\frac{25}{81} \neq \frac{49}{81}$ and $\frac{529}{625} \neq \frac{576}{625}$.
+- **Paper:** Proposition 2.2(b) states the explicit two-parameter Hensel form $`\tau_i = a e_i + b \mathbf{1}`$ with $`a^2 = 1 - p^m`$ and $`d b^2 + 2ab = p^m`$; Proposition 5.4 states the explicit ordered vectors in $`\mathbb{Q}_3^3`$ ($n = 4$) and $`\mathbb{Q}_5^3`$ ($n = 6$) together with the exact unequal squares $`\frac{25}{81} \neq \frac{49}{81}`$ and $`\frac{529}{625} \neq \frac{576}{625}`$.
 - **Lean (`Statement.lean`):** Exports these results cleanly as existential statements (`∃ τ, IsUnrestrictedEquiangular ...` and `∃ τ, IsUnrestrictedEquiangular ... ∧ (padicDot (τ 0) (τ 1)) ^ 2 ≠ (padicDot (τ 0) (τ 2)) ^ 2`) so `Statement.lean` remains concise and avoids exposing Hensel-lift implementation helpers. Inside `PadicEquiangular/RegimeI.lean` and `PadicEquiangular/RegimeIII.lean`, the proofs instantiate the exact printed closed-form vectors and exact off-diagonal dot products ($-\frac{5}{9}, \frac{7}{9}$ and $-\frac{23}{25}, \frac{24}{25}$) verbatim.
