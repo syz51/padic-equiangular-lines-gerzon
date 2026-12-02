@@ -16,16 +16,16 @@ We resolve both open problems posed by Krishna — characterizing $p$-adic $\gam
 1. **Regime I ($\gamma < 1$ — Sharp Dimension Cap):** The Gram matrix reduces to $`I_n \pmod p`$, forcing linear independence and **$n \le d$** (Theorem 2.1). Sharpness $n = d$ holds at $\gamma = 0$ and, via a two-parameter Hensel equicorrelated family $`\tau_i = a e_i + b \mathbf{1}`$, at every $`\gamma = p^{-m}`$ ($m \ge 1$ for odd $p$; $m \ge 3$ for $p = 2$) in every dimension $d \ge 1$ (Proposition 2.2).
 2. **Regime II ($\gamma = 1$ — Uncountable Continuum & Full Def.-2.3 Refutation):** No finite upper bound exists in $`\mathbb{Q}_p^d`$ for $d \ge 2$. The explicit algebraic circle map
 
-   $$
+   ```math
    \tau(t) = \left(\frac{1 - (pt)^2}{1 + (pt)^2},\; \frac{2pt}{1 + (pt)^2}\right) \qquad (t \in \mathbb{Z}_p)
-   $$
+   ```
 
    embeds $`\mathbb{Z}_p`$ injectively into pairwise distinct $\gamma = 1$ lines in $`\mathbb{Q}_p^2`$ for every prime $p \ge 2$, producing $`\lvert \mathbb{Z}_p \rvert = \mathfrak{c}`$ lines (Theorem 3.3). Even restoring **all** of Krishna's Definition 2.3 (including literal diagonalizability of $`S_\tau`$ over $`\mathbb{Q}_p`$ and the $p$-adic Cauchy–Schwarz inequality), arbitrarily large finite sets exist in $`\mathbb{Q}_p^2`$ for every odd prime $p \ge 3$ and $p \nmid n$, in $`\mathbb{Q}_2^3`$ for every odd $n \ge 1$, and in $`\mathbb{Q}_2^2`$ for every $n \ge 1$ with $64 \mid n$ (Theorem 3.4) — complementing Krishna's parity obstruction forbidding odd $n$ in $`\mathbb{Q}_2^2`$ (Corollary 3.2).
 3. **Regime III ($`\gamma = p^m > 1`$ — Universal Harmonic Hadamard-Power Gerzon Bound & Low-Dimensional Classification):** PID lattice reduction on $`L = \sum_{j=1}^n \mathbb{Z}_p \tau_j`$ (free of rank $r \le d$) descends $`p^m \langle \cdot, \cdot \rangle`$ to a symmetric bilinear form $B$ on $`\mathbb{F}_p^r`$ with $n$ isotropic pairwise non-orthogonal images, whose $(p-1)$-th Hadamard power is $`J_n - I_n`$. Factoring evaluation through the harmonic polynomial quotient $`\mathbb{F}_p[x_1, \dots, x_r]_{p-1} / (q_B \cdot \mathbb{F}_p[x_1, \dots, x_r]_{p-3})`$ of dimension $`D_{r,p} = \binom{r + p - 2}{p - 1} - \binom{r + p - 4}{p - 3}`$ ($`D_{r,2} = r`$) yields the unconditional sharp modulo $p$ bound (Theorem 4.5):
 
-   $$
+   ```math
    n \;\le\; \begin{cases} D_{d,p} + 1 & \text{if } p \mid D_{d,p}, \\ D_{d,p} & \text{if } p \nmid D_{d,p}. \end{cases}
-   $$
+   ```
 
    In particular, $n \le d + 1$ ($n \le d$ for odd $d$) at $p = 2$, and the **classical Gerzon bound $`n \le \frac{d(d+1)}{2}`$ holds unconditionally at $p = 3$** for all $d \ge 1$ without Condition (iii) or Krishna Theorem 2.12's constant-square hypothesis (Corollary 4.6). In low dimensions, we obtain exact classifications for every odd prime $p$:
    - **$d = 2$ (Theorem 5.1):** $n \le 1$ when $`p \equiv 3 \pmod 4`$ (Regime III is empty); $`n_{\max} = 2`$ when $`p \equiv 1 \pmod 4`$.
