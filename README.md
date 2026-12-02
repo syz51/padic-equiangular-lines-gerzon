@@ -22,7 +22,7 @@ The Gram matrix reduces to $`I_n \pmod p`$, forcing linear independence and **$n
 No finite upper bound exists in $`\mathbb{Q}_p^d`$ for $d \ge 2$. The explicit algebraic circle map
 
 $$
-\tau(t) = \left(\frac{1 - (pt)^2}{1 + (pt)^2},\; \frac{2pt}{1 + (pt)^2}\right) \qquad (t \in \mathbb{Z}_p)
+\tau(t) = \left(\frac{1 - (pt)^2}{1 + (pt)^2}, \frac{2pt}{1 + (pt)^2}\right) \qquad (t \in \mathbb{Z}_p)
 $$
 
 embeds $`\mathbb{Z}_p`$ injectively into pairwise distinct $\gamma = 1$ lines in $`\mathbb{Q}_p^2`$ for every prime $p \ge 2$, producing $`\lvert \mathbb{Z}_p \rvert = \mathfrak{c}`$ lines (Theorem 3.3). Even restoring **all** of Krishna's Definition 2.3 (including literal diagonalizability of $`S_\tau`$ over $`\mathbb{Q}_p`$ and the $p$-adic Cauchy–Schwarz inequality), arbitrarily large finite sets exist in $`\mathbb{Q}_p^2`$ for every odd prime $p \ge 3$ and $p \nmid n$, in $`\mathbb{Q}_2^3`$ for every odd $n \ge 1$, and in $`\mathbb{Q}_2^2`$ for every $n \ge 1$ with $64 \mid n$ (Theorem 3.4) — complementing Krishna's parity obstruction forbidding odd $n$ in $`\mathbb{Q}_2^2`$ (Corollary 3.2).
@@ -32,7 +32,7 @@ embeds $`\mathbb{Z}_p`$ injectively into pairwise distinct $\gamma = 1$ lines in
 PID lattice reduction on $`L = \sum_{j=1}^n \mathbb{Z}_p \tau_j`$ (free of rank $r \le d$) descends $`p^m \langle \cdot, \cdot \rangle`$ to a symmetric bilinear form $B$ on $`\mathbb{F}_p^r`$ with $n$ isotropic pairwise non-orthogonal images, whose $(p-1)$-th Hadamard power is $`J_n - I_n`$. Factoring evaluation through the harmonic polynomial quotient $`\mathbb{F}_p[x_1, \dots, x_r]_{p-1} / (q_B \cdot \mathbb{F}_p[x_1, \dots, x_r]_{p-3})`$ of dimension $`D_{r,p} = \binom{r + p - 2}{p - 1} - \binom{r + p - 4}{p - 3}`$ ($`D_{r,2} = r`$) yields the unconditional sharp modulo $p$ bound (Theorem 4.5):
 
 $$
-n \;\le\; \begin{cases} D_{d,p} + 1 & \text{if } p \mid D_{d,p}, \\ D_{d,p} & \text{if } p \nmid D_{d,p}. \end{cases}
+n \le D_{d,p} + 1 \quad (\text{if } p \mid D_{d,p}), \qquad n \le D_{d,p} \quad (\text{if } p \nmid D_{d,p}).
 $$
 
 In particular, $n \le d + 1$ ($n \le d$ for odd $d$) at $p = 2$, and the **classical Gerzon bound $`n \le \frac{d(d+1)}{2}`$ holds unconditionally at $p = 3$** for all $d \ge 1$ without Condition (iii) or Krishna Theorem 2.12's constant-square hypothesis (Corollary 4.6). In low dimensions, we obtain exact classifications for every odd prime $p$:
