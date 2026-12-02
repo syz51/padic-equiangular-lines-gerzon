@@ -23,9 +23,10 @@ keywords:
   - Lean 4
   - formal verification
 abstract: >-
-  Manuscript, end-to-end Mathlib-closed Lean 4 formalization (v4.33.1, verified
-  across five independent Lean kernels in three languages: C++ comparator/leanchecker,
-  Rust nanoda_bin, Rust con-ron, Lean con-leche, and Lean lean4lean), and 60-digit
-  FLINT/SymPy verification suite establishing a complete three-regime trichotomy for
-  unrestricted p-adic gamma-equiangular lines in Q_p^d, resolving the two open
-  problems of K. Mahesh Krishna (Bull. Polish Acad. Sci. Math. 72 (2024), 103-110).
+  We resolve the two open problems of K. M. Krishna (Bull. Polish Acad. Sci. Math.
+  72 (2024), 103–110) on unrestricted p-adic γ-equiangular lines, proving a complete
+  three-regime trichotomy for γ < 1, γ = 1, and γ > 1 together with a universal sharp
+  mod-p harmonic Hadamard-power Gerzon bound and exact classifications in dimensions
+  2 and 3. Every numbered result is formally verified end-to-end in Lean 4 from
+  standard Mathlib definitions across five independent Lean kernels in three languages,
+  accompanied by a 60-digit FLINT/SymPy verification suite.
