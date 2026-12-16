@@ -2,11 +2,11 @@
 
 Verifies that:
 1. `lean/comparator.json` restricts `permitted_axioms` strictly to the hardcoded
-   standard Lean 4 axioms `{propext, Classical.choice, Quot.sound}` and lists all 24 theorems.
+   standard Lean 4 axioms `{propext, Classical.choice, Quot.sound}` and lists all 14 Table-A theorems.
 2. Every theorem in `lean/comparator.json` has the exact same kernel type and universe
    parameters in `Statement` and `Solution`.
 3. `#print axioms` on `Solution` (`PadicEquiangular/VerifyAxioms.lean`) reports strictly
-   standard axioms for all 24 theorems.
+   standard axioms for all 14 Table-A theorems.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 HARDCODED_STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
-EXPECTED_THEOREM_COUNT = 24
+EXPECTED_THEOREM_COUNT = 14
 
 
 def check_statement_solution_type_equality(lean_dir: Path, theorems: list[str]) -> int:
@@ -121,8 +121,8 @@ def main() -> int:
         return 1
 
     bad = {}
-    for name in expected_theorems:
-        extra = found[name] - HARDCODED_STANDARD_AXIOMS
+    for name, axioms in found.items():
+        extra = axioms - HARDCODED_STANDARD_AXIOMS
         if extra:
             bad[name] = sorted(extra)
 
@@ -131,7 +131,9 @@ def main() -> int:
         return 1
 
     print(
-        f"AXIOM AUDIT PASSED: all {len(expected_theorems)} theorems use only {sorted(HARDCODED_STANDARD_AXIOMS)}."
+        f"AXIOM AUDIT PASSED: all {len(expected_theorems)} comparator theorems "
+        f"(and all {len(found)} declarations in VerifyAxioms.lean) use only "
+        f"{sorted(HARDCODED_STANDARD_AXIOMS)}."
     )
     return 0
 

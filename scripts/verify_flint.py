@@ -176,7 +176,7 @@ def verify_regime_2() -> None:
     check_rational_circle_def23(2, 3, [2 * j for j in range(5)], True)    # Full Def. 2.3 in Q_2^3!
     check_rational_circle_def23(2, 2, [2] + [4 * j for j in range(1, 64)], True)  # Full Def. 2.3 in Q_2^2!
 
-    # 2b. Hensel-lifted (sqrt(1 - (4u_j)^2), 4u_j) witness at n = 32 in Q_2^2 (Remark 3.5)
+    # 2b. Hensel-lifted (sqrt(1 - (4u_j)^2), 4u_j) witness at n = 32 in Q_2^2 (Remark 3.4)
     prec2 = 40
     mod2 = 1 << prec2
     u_vals_32 = [1] + [4 * j for j in range(1, 32)]

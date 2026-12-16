@@ -10,17 +10,19 @@ import PadicEquiangular.RegimeI
 import PadicEquiangular.HarmonicModP
 
 /-!
-# Regime III ($\gamma > 1$): Universal Harmonic Hadamard-Power Gerzon Bound & Low-Dimensional Classification
+# Regime III ($\gamma > 1$): PID Lattice Reduction, Universal Harmonic Gerzon Bound & Low-Dimensional Classification
 
 Proves:
 - `regime3_sharp_mod_p_gerzon_bound`: sharp mod-`p` harmonic Hadamard-power Gerzon bound
-  `n ≤ sharpModPBound d p` for all primes `p ≥ 2`, `d ≥ 1`, `m ≥ 1`.
-- `regime3_universal_padic_gerzon_bound`: uniform bound `n ≤ harmonicDim d p + 1`.
-- `regime3_gerzon_p_eq_3`: unconditional classical Gerzon bound `n ≤ d(d+1)/2` at `p = 3`.
-- `regime3_dim2_odd_prime_bound`, `regime3_dim2_p_mod4_eq3_impossible`, and
-  `regime3_dim2_sharp_p_mod4_eq1`: complete classification in `ℚ_[p]^2` (`p` odd).
+  `n ≤ sharpModPBound d p` for all primes `p ≥ 2`, `d ≥ 1`, `m ≥ 1` via `ℤ_[p]`-PID lattice
+  reduction and the degenerate-form extension / mod-`p` sharpening of Blokhuis–Moorhouse (1995, Thm. 1.3).
+- `regime3_gerzon_p_eq_3`: unconditional classical Gerzon bound `n ≤ d(d+1)/2` at `p = 3`
+  (internal specialization exported via `Headline.lean`).
+- `regime3_dim2_p_mod4_eq3_impossible` and `regime3_dim2_sharp_p_mod4_eq1`: complete
+  classification in `ℚ_[p]^2` (`p` odd; the `n ≤ 2` cap is a 1-line specialization of
+  `regime3_sharp_mod_p_gerzon_bound`).
 - `regime3_dim3_odd_prime_bound` and `regime3_dim3_sharp_all_odd_primes`: exact maximum
-  `n_max(ℚ_[p]^3, γ > 1) = p + 1` for every odd prime `p`.
+  `n_max(ℚ_[p]^3, γ > 1) = p + 1` for every odd prime `p` (exceeding `d(d+1)/2 = 6` for `p ≥ 7`).
 - `regime3_witness_q3_d3_n4` and `regime3_witness_q5_d3_n6`: explicit Hensel witnesses
   beating `n ≤ d` and violating Krishna Thm. 2.12's constant-square hypothesis.
 -/
@@ -105,6 +107,7 @@ lemma regime3_pid_lattice_reduction
       let K : ℕ := Finset.univ.sup k_fn
       let cInt : Fin r → ℤ_[p] := fun a =>
         ⟨(p : ℚ_[p]) ^ K * c a, by
+          show ‖(p : ℚ_[p]) ^ K * c a‖ ≤ 1
           have hk : k_fn a ≤ K := Finset.le_sup (f := k_fn) (Finset.mem_univ a)
           have hsplit : (p : ℚ_[p]) ^ K * c a = (p : ℚ_[p]) ^ (K - k_fn a) * ((p : ℚ_[p]) ^ (k_fn a) * c a) := by
             rw [← mul_assoc, ← pow_add, Nat.sub_add_cancel hk]
@@ -162,7 +165,7 @@ lemma regime3_pid_lattice_reduction
           simp only [Pi.smul_apply, hsmul_eq, Finset.mul_sum]
           refine Finset.sum_congr rfl (fun idx _ => by ring)
         rw [hsmul, norm_mul]
-        exact mul_le_one₀ a.2 (norm_nonneg _) hu
+        exact (mul_le_of_le_one_left (norm_nonneg _) a.2).trans hu
     intro x ⟨y, hy⟩
     refine Submodule.span_induction ?_ ?_ ?_ ?_ hy
     · rintro _ ⟨j, rfl⟩; exact hleft x j
@@ -180,7 +183,7 @@ lemma regime3_pid_lattice_reduction
         simp only [Pi.smul_apply, hsmul_eq, Finset.mul_sum]
         refine Finset.sum_congr rfl (fun idx _ => by ring)
       rw [hsmul, norm_mul]
-      exact mul_le_one₀ a.2 (norm_nonneg _) hu
+      exact (mul_le_of_le_one_left (norm_nonneg _) a.2).trans hu
   let Gbasis : Matrix (Fin r) (Fin r) (ZMod p) := fun a b =>
     PadicInt.toZMod ⟨(p : ℚ_[p]) ^ m * padicDot (bFin a).1 (bFin b).1, hBm_int (bFin a) (bFin b)⟩
   let B : (Fin r → ZMod p) →ₗ[ZMod p] (Fin r → ZMod p) →ₗ[ZMod p] ZMod p :=
@@ -308,28 +311,24 @@ theorem regime3_sharp_mod_p_gerzon_bound
   have h1 := harmonic_quotient_sharp_bound_zmod hr1 B hB_symm v hiso hoff_zmod
   exact h1.trans (sharpModPBound_mono hr1 hrd)
 
-/-- **Theorem 3b (Uniform Harmonic Hadamard-Power Gerzon Bound over `ℚ_[p]^d`).** -/
-theorem regime3_universal_padic_gerzon_bound
-    {p d n m : ℕ} [Fact p.Prime] (hd : 1 ≤ d) (hm : 1 ≤ m)
-    (τ : Fin n → Fin d → ℚ_[p])
-    (hτ : IsUnrestrictedEquiangular ((p : ℝ) ^ m) τ) :
-    if p = 2 then n ≤ d + 1
-    else n ≤ (d + p - 2).choose (p - 1) - (d + p - 4).choose (p - 3) + 1 := by
-  have h := regime3_sharp_mod_p_gerzon_bound hd hm τ hτ
-  unfold sharpModPBound harmonicDim at h
-  split_ifs at h ⊢ <;> omega
-
-/-- **Corollary (Unconditional Classical Gerzon Bound at `p = 3`).**
+/-- **Specialization (Unconditional Classical Gerzon Bound at `p = 3`):**
 At `p = 3`, every unrestricted `3^m`-equiangular family (`m ≥ 1`) in `ℚ_[3]^d` obeys
-`n ≤ d(d+1)/2` with ZERO Condition (iii) and ZERO constant-square hypothesis (`⟨τ_j, τ_k⟩^2 = b`). -/
+`n ≤ d(d+1)/2` with ZERO Condition (iii) and ZERO constant-square hypothesis (`⟨τ_j, τ_k⟩^2 = b`).
+Exported cleanly in raw Mathlib sum notation in `Headline.lean`. -/
 theorem regime3_gerzon_p_eq_3 {d n m : ℕ} (hd : 1 ≤ d) (hm : 1 ≤ m)
     (τ : Fin n → Fin d → ℚ_[3])
     (hdiag : ∀ i, padicDot (τ i) (τ i) = 1)
     (hoff : ∀ i j, i ≠ j → ‖padicDot (τ i) (τ j)‖ = (3 : ℝ) ^ m) :
     n ≤ d * (d + 1) / 2 := by
   have : Fact (Nat.Prime 3) := ⟨by decide⟩
-  have h := regime3_universal_padic_gerzon_bound (p := 3) hd hm τ ⟨hdiag, hoff⟩
-  simp only [show (3 : ℕ) ≠ 2 by decide, ↓reduceIte] at h
+  have h := regime3_sharp_mod_p_gerzon_bound (p := 3) hd hm τ ⟨hdiag, hoff⟩
+  have hle : n ≤ harmonicDim d 3 + 1 := by
+    unfold sharpModPBound at h
+    split_ifs at h <;> omega
+  have hD : harmonicDim d 3 = (d + 3 - 2).choose (3 - 1) - (d + 3 - 4).choose (3 - 3) := by
+    unfold harmonicDim
+    simp only [show (3 : ℕ) ≠ 2 by decide, ↓reduceIte]
+  rw [hD] at hle
   have hchoose : (d + 3 - 2).choose (3 - 1) - (d + 3 - 4).choose (3 - 3) + 1 = d * (d + 1) / 2 := by
     have h1 : (d + 3 - 2).choose 2 = (d + 1) * d / 2 := by
       rw [show d + 3 - 2 = d + 1 by omega, Nat.choose_two_right]; simp
@@ -339,31 +338,6 @@ theorem regime3_gerzon_p_eq_3 {d n m : ℕ} (hd : 1 ≤ d) (hm : 1 ≤ m)
   omega
 
 /-! ### Complete Classification in Dimension `d = 2` (Odd Primes) -/
-
-/-- **Theorem 4a (Dimension `d = 2` Upper Bound):**
-For every odd prime `p` and `m ≥ 1`, any `p^m`-equiangular family in `ℚ_[p]^2` satisfies `n ≤ 2`. -/
-theorem regime3_dim2_odd_prime_bound {p n m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hm : 1 ≤ m)
-    (τ : Fin n → Fin 2 → ℚ_[p])
-    (hτ : IsUnrestrictedEquiangular ((p : ℝ) ^ m) τ) :
-    n ≤ 2 := by
-  have hp_prime : p.Prime := Fact.out
-  have hp3 : 3 ≤ p := by have := hp_prime.two_le; omega
-  have h := regime3_sharp_mod_p_gerzon_bound (by decide : 1 ≤ 2) hm τ hτ
-  have hD : harmonicDim 2 p = 2 := by
-    unfold harmonicDim
-    simp only [hp2, ↓reduceIte]
-    have h1 : (2 + p - 2).choose (p - 1) = p := by
-      rw [show 2 + p - 2 = p by omega, ← Nat.choose_symm (by omega : p - 1 ≤ p),
-        show p - (p - 1) = 1 by omega, Nat.choose_one_right]
-    have h2 : (2 + p - 4).choose (p - 3) = p - 2 := by
-      rw [show 2 + p - 4 = p - 2 by omega, ← Nat.choose_symm (by omega : p - 3 ≤ p - 2),
-        show p - 2 - (p - 3) = 1 by omega, Nat.choose_one_right]
-    rw [h1, h2]; omega
-  have hndvd : ¬ (p ∣ 2) := by
-    intro hd; have := Nat.le_of_dvd (by decide) hd; omega
-  unfold sharpModPBound at h
-  rw [hD, if_neg hndvd] at h
-  exact h
 
 /-- **Theorem 4b (Dimension `d = 2`, `p ≡ 3 (mod 4)` Empty Regime III):**
 When `p % 4 = 3`, `-1` is a non-square in `F_p`, so every unit vector `x^2 + y^2 = 1` in `ℚ_[p]^2`
@@ -424,8 +398,8 @@ theorem regime3_dim2_p_mod4_eq3_impossible {p n m : ℕ} [Fact p.Prime]
   have hdot_le : ‖padicDot (τ i0) (τ i1)‖ ≤ 1 := by
     simp only [padicDot, Fin.sum_univ_two]
     refine (Padic.nonarchimedean _ _).trans (max_le ?_ ?_)
-    · rw [norm_mul]; exact mul_le_one₀ h0.1 (norm_nonneg _) h1.1
-    · rw [norm_mul]; exact mul_le_one₀ h0.2 (norm_nonneg _) h1.2
+    · rw [norm_mul]; exact (mul_le_of_le_one_left (norm_nonneg _) h0.1).trans h1.1
+    · rw [norm_mul]; exact (mul_le_of_le_one_left (norm_nonneg _) h0.2).trans h1.2
   have hdot_eq := hτ.2 i0 i1 h01
   rw [hdot_eq] at hdot_le
   have hp_gt1 : (1 : ℝ) < (p : ℝ) := by exact_mod_cast hp_prime.one_lt

@@ -10,13 +10,11 @@ import PadicEquiangular.Defs
 # Mod-$p$ Algebraic & Polynomial Core for Regime III
 
 Proves:
-- `rank_J_sub_I_zmod`: exact `ZMod p`-rank of `J_n - I_n`.
-- `mvPolynomial_homogeneous_finrank`: exact dimension `C(r + k - 1, k)` of homogeneous
-  degree-`k` polynomials over a field `K`.
-- `harmonic_quotient_bound_zmod` & `harmonic_quotient_sharp_bound_zmod`: universal and
-  sharp mod-`p` isotropic harmonic polynomial quotient bounds.
-- `conic_bound_dim3_zmod`: exact `n ≤ p + 1` bound for isotropic pairwise non-orthogonal
-  vectors in `F_p^r` (`r ≤ 3`) for every odd prime `p`.
+- `harmonic_quotient_sharp_bound_zmod`: degenerate-form extension and mod-`p` sharpening
+  of the Blokhuis–Moorhouse (1995, Thm. 1.3) harmonic polynomial quotient bound
+  (using internal helpers `rank_J_sub_I_zmod` and `mvPolynomial_homogeneous_finrank`).
+- `conic_bound_dim3_zmod`: self-contained proof (allowing possibly degenerate `B` and `r ≤ 3`)
+  of the classical projective conic count `|C(F_p)| = p + 1` for odd primes `p` (Table B).
 -/
 
 namespace PadicEquiangular
@@ -447,8 +445,10 @@ theorem harmonic_quotient_rank_le_zmod
       _ ≤ Module.finrank (ZMod p) (Vhi ⧸ I_sub) := LinearMap.finrank_range_le evQuot
       _ = (r + p - 2).choose (p - 1) - (r + p - 4).choose (p - 3) := hquot_dim
 
-/-- **Sharp Mod-$p$ Isotropic Harmonic Polynomial Quotient Bound:**
-`n ≤ sharpModPBound r p` (i.e., `D_{r,p} + 1` if `p ∣ D_{r,p}`, and `D_{r,p}` otherwise). -/
+/-- **Degenerate-form extension and mod-`p` sharpening of Blokhuis–Moorhouse (1995, Thm. 1.3):**
+`n ≤ sharpModPBound r p` (i.e., `D_{r,p} + 1` if `p ∣ D_{r,p}`, and `D_{r,p}` otherwise),
+valid for arbitrary possibly degenerate symmetric bilinear forms `B` on `F_p^r`
+(with `D_{r,2} = r` via linear polynomials, no quadratic-form quotient). -/
 theorem harmonic_quotient_sharp_bound_zmod
     {p r n : ℕ} [Fact p.Prime] (hr : 1 ≤ r)
     (B : (Fin r → ZMod p) →ₗ[ZMod p] (Fin r → ZMod p) →ₗ[ZMod p] ZMod p)
@@ -469,7 +469,7 @@ theorem harmonic_quotient_sharp_bound_zmod
         have h2 : (1 + p - 4).choose (p - 3) = 1 := by
           have hp3 : 3 ≤ p := by have := (Fact.out : p.Prime).two_le; omega
           rw [show 1 + p - 4 = p - 3 by omega, Nat.choose_self]
-        rw [h1, h2, Nat.sub_self, if_pos (dvd_zero p)]
+        rw [h1, h2, Nat.sub_self, ite_eq_left (dvd_zero p)]
         omega
       · have hr2 : 2 ≤ r := by omega
         have hdim2 : 1 ≤ (r + p - 2).choose (p - 1) - (r + p - 4).choose (p - 3) := by
@@ -489,37 +489,24 @@ theorem harmonic_quotient_sharp_bound_zmod
     rw [hrk_eq] at hrk_le
     unfold sharpModPBound
     by_cases hdvd_D : p ∣ harmonicDim r p
-    · rw [if_pos hdvd_D]
+    · rw [ite_eq_left hdvd_D]
       by_cases hdvd_n : p ∣ (n - 1)
-      · rw [if_pos hdvd_n] at hrk_le; omega
-      · rw [if_neg hdvd_n] at hrk_le; omega
-    · rw [if_neg hdvd_D]
+      · rw [ite_eq_left hdvd_n] at hrk_le; omega
+      · rw [ite_eq_right hdvd_n] at hrk_le; omega
+    · rw [ite_eq_right hdvd_D]
       by_cases hdvd_n : p ∣ (n - 1)
-      · rw [if_pos hdvd_n] at hrk_le
+      · rw [ite_eq_left hdvd_n] at hrk_le
         by_cases hne : n = harmonicDim r p + 1
         · exfalso
           have : n - 1 = harmonicDim r p := by omega
           rw [this] at hdvd_n
           exact hdvd_D hdvd_n
         · omega
-      · rw [if_neg hdvd_n] at hrk_le; omega
+      · rw [ite_eq_right hdvd_n] at hrk_le; omega
 
-/-- **Uniform Mod-$p$ Isotropic Harmonic Polynomial Quotient Bound:** `n ≤ harmonicDim r p + 1`. -/
-theorem harmonic_quotient_bound_zmod
-    {p r n : ℕ} [Fact p.Prime] (hr : 1 ≤ r)
-    (B : (Fin r → ZMod p) →ₗ[ZMod p] (Fin r → ZMod p) →ₗ[ZMod p] ZMod p)
-    (hB_symm : ∀ x y, B x y = B y x)
-    (v : Fin n → Fin r → ZMod p)
-    (hiso : ∀ i, B (v i) (v i) = 0)
-    (hoff : ∀ i j, i ≠ j → B (v i) (v j) ≠ 0) :
-    n ≤ harmonicDim r p + 1 := by
-  have h := harmonic_quotient_sharp_bound_zmod hr B hB_symm v hiso hoff
-  unfold sharpModPBound at h
-  split_ifs at h <;> omega
-
-/-- **Mod-$p$ Conic Cap in Dimension `r ≤ 3`:**
-For any odd prime `p`, any symmetric bilinear form `B` on `F_p^r` (`1 ≤ r ≤ 3`), and any
-isotropic pairwise non-orthogonal vectors `v_1, ..., v_n`, we have `n ≤ p + 1`. -/
+/-- **Classical projective conic count `|C(F_p)| = p + 1` (Table B; formalized for completeness):**
+For any odd prime `p`, any symmetric bilinear form `B` on `F_p^r` (`1 ≤ r ≤ 3`, possibly degenerate),
+and any isotropic pairwise non-orthogonal vectors `v_1, ..., v_n`, we have `n ≤ p + 1`. -/
 theorem conic_bound_dim3_zmod
     {p r n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hr1 : 1 ≤ r) (hr3 : r ≤ 3)
     (B : (Fin r → ZMod p) →ₗ[ZMod p] (Fin r → ZMod p) →ₗ[ZMod p] ZMod p)

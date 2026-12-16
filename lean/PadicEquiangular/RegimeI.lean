@@ -12,7 +12,6 @@ import PadicEquiangular.Defs
 Proves:
 - `regime1_gram_mod_p_identity_forces_le_dim`: any unrestricted $p$-adic family in `ℚ_[p]^d`
   with `⟨τ_i, τ_i⟩ = 1` and `‖⟨τ_i, τ_j⟩‖ < 1` (`i ≠ j`) satisfies `n ≤ d`.
-- `regime1_sharp_orthonormal`: sharpness `n = d` at `γ = 0`.
 - `regime1_sharp_positive_gamma`: universal Hensel-lifted sharpness `n = d` at every
   `γ = p^{-m}` (`m ≥ 1` for odd `p`, `m ≥ 3` for `p = 2`) in every dimension `d ≥ 1`.
 -/
@@ -140,9 +139,8 @@ theorem regime1_gram_mod_p_identity_forces_le_dim
   have hcard := hli.fintype_card_le_finrank
   simpa [Fintype.card_fin, Module.finrank_pi] using hcard
 
-/-- **Theorem 1b (Regime I Sharpness at `γ = 0`).**
-The standard orthonormal basis achieves `n = d` at `γ = 0 < 1`. -/
-theorem regime1_sharp_orthonormal (p d : ℕ) [Fact p.Prime] :
+/-- Helper (inlined in prose): the standard orthonormal basis achieves `n = d` at `γ = 0 < 1`. -/
+private lemma regime1_sharp_orthonormal (p d : ℕ) [Fact p.Prime] :
     ∃ τ : Fin d → Fin d → ℚ_[p], IsUnrestrictedEquiangular 0 τ := by
   refine ⟨fun i j => if i = j then 1 else 0, ?_, ?_⟩
   · intro i
@@ -174,14 +172,14 @@ theorem regime1_sharp_positive_gamma (p d m : ℕ) [Fact p.Prime]
     rw [norm_pow, Padic.norm_p]
     by_cases hp2 : p = 2
     · subst hp2
-      rw [if_pos rfl] at hm
+      rw [ite_eq_left rfl] at hm
       have h2p : ‖(2 : ℚ_[2])‖ = (2 : ℝ)⁻¹ := by
         simpa using (Padic.norm_p (p := 2))
       rw [h2p]
       have hlt : ((2 : ℝ)⁻¹) ^ m < ((2 : ℝ)⁻¹) ^ 2 := by
         exact pow_lt_pow_right_of_lt_one₀ (by positivity) (by norm_num) (by omega)
       exact hlt
-    · rw [if_neg hp2] at hm
+    · rw [ite_eq_right hp2] at hm
       have hndvd : ¬ ((p : ℤ) ∣ 2) := by
         intro hd
         have hdN : p ∣ 2 := Int.ofNat_dvd.mp hd

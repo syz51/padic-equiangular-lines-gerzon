@@ -10,10 +10,10 @@ import PadicEquiangular.RegimeI
 # Regime II ($\gamma = 1$): Uncountable Continuum, Krishna's Relative Bound, and Full Def.-2.3 Refutations
 
 Proves:
-- `krishna_van_lint_seidel_relative_bound`: self-contained Lean proof of Krishna (2024, Thm. 2.4).
-- `krishna_p2_d2_odd_impossible`: parity obstruction forbidding odd `n` in `ℚ_[2]^2` under Def. 2.3 (`γ ≤ 1`).
-- `regime2_rationalCircle_equiangular_continuum`: uncountable `ℤ_[p]`-indexed continuum of
-  distinct `γ = 1` lines in `ℚ_[p]^2` for every prime `p ≥ 2`.
+- `krishna_van_lint_seidel_relative_bound`: self-contained Lean proof of Krishna (2024, Thm. 2.4)
+  (Table B: known prerequisite formalized for completeness).
+- `regime2_rationalCircle_equiangular_continuum`: explicit `ℤ_[p]`-indexed algebraic circle
+  injection into pairwise distinct `γ = 1` lines in `ℚ_[p]^2` for every prime `p ≥ 2`.
 - `regime2_def23_compliant_odd_prime`: full Krishna Def. 2.3 compliance in `ℚ_[p]^2` for every
   odd prime `p ≥ 3` and every `n` with `p ∤ n`.
 - `regime2_def23_compliant_p2_dim3`: full Krishna Def. 2.3 compliance in `ℚ_[2]^3` for every odd `n`.
@@ -27,7 +27,7 @@ open scoped BigOperators
 
 /-! ### Krishna's $p$-Adic van Lint–Seidel Relative Bound & Parity Obstruction -/
 
-/-- **Krishna (2024, Theorem 2.4): $p$-Adic van Lint–Seidel Relative Bound.**
+/-- **Known Prerequisite (Table B; Krishna 2024, Theorem 2.4, formalized for completeness):**
 Any family satisfying Krishna's Definition 2.3 (including Condition (iii)) obeys
 `‖(n : ℚ_[p])‖ ^ 2 ≤ ‖(d : ℚ_[p])‖ * max ‖(n : ℚ_[p])‖ (γ ^ 2)`. -/
 theorem krishna_van_lint_seidel_relative_bound
@@ -124,28 +124,6 @@ theorem krishna_van_lint_seidel_relative_bound
   rw [← htr1, htr1_val] at hCS
   exact hCS.trans (mul_le_mul_of_nonneg_left htr2_norm (norm_nonneg _))
 
-/-- **Parity Obstruction at `p = 2, d = 2`:**
-Under Krishna's Definition 2.3, no odd number `n` of `γ`-equiangular lines (`γ ≤ 1`)
-can exist in `ℚ_[2]^2`. -/
-theorem krishna_p2_d2_odd_impossible {n : ℕ} {γ : ℝ} (hn : Odd n) (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) :
-    ¬ ∃ τ : Fin n → Fin 2 → ℚ_[2], IsKrishnaEquiangular γ τ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rintro ⟨τ, hK⟩
-  have hbound := krishna_van_lint_seidel_relative_bound τ hK
-  have hndvd : ¬ ((2 : ℤ) ∣ (n : ℤ)) := by
-    rcases hn with ⟨k, rfl⟩
-    omega
-  have hn_norm : ‖(n : ℚ_[2])‖ = 1 := by
-    simpa using padic_norm_int_eq_one_of_not_dvd (p := 2) (n : ℤ) hndvd
-  have h2_norm : ‖(2 : ℚ_[2])‖ = (2 : ℝ)⁻¹ := by
-    simpa using (Padic.norm_p (p := 2))
-  have hmax : max ‖(n : ℚ_[2])‖ (γ ^ 2) = 1 := by
-    rw [hn_norm, max_eq_left]
-    nlinarith
-  simp only [Nat.cast_ofNat] at hbound
-  rw [hmax, hn_norm, h2_norm] at hbound
-  norm_num at hbound
-
 /-! ### Explicit Algebraic Rational Circle Continuum (All Primes `p ≥ 2`) -/
 
 lemma norm_p_mul_int_lt_one {p : ℕ} [Fact p.Prime] (z : ℤ_[p]) :
@@ -158,8 +136,8 @@ lemma norm_p_mul_int_lt_one {p : ℕ} [Fact p.Prime] (z : ℤ_[p]) :
       ≤ (p : ℝ)⁻¹ * 1 := mul_le_mul_of_nonneg_left hz (by positivity)
     _ < 1 := by linarith
 
-/-- **Theorem 2a (Regime II `γ = 1` Uncountable Continuum in `ℚ_[p]^2`, All Primes `p ≥ 2`).**
-The algebraic circle map `rationalCircle p : ℤ_[p] → ℚ_[p]^2` produces `|ℤ_[p]| = 𝔠`
+/-- **Theorem 2a (Regime II `γ = 1` Algebraic Circle Injection in `ℚ_[p]^2`, All Primes `p ≥ 2`).**
+The algebraic circle map `rationalCircle p : ℤ_[p] → ℚ_[p]^2` embeds `ℤ_[p]` injectively into
 pairwise distinct lines (no two proportional up to `±1`) with `⟨τ(t), τ(t)⟩ = 1` and
 `‖⟨τ(t), τ(s)⟩‖ = 1` for all `t, s ∈ ℤ_[p]`. -/
 theorem regime2_rationalCircle_equiangular_continuum (p : ℕ) [Fact p.Prime] :
@@ -488,10 +466,10 @@ theorem regime2_def23_compliant_odd_prime
     rw [hsum_l, hn_norm, h2_norm, hsq_norm]
     norm_num
 
-/-- **Theorem 2c (Full Krishna Def.-2.3 Refutation at `p = 2` in `ℚ_[2]^3` for Every Odd `n`).**
-While odd `n` is forbidden in `ℚ_[2]^2` by `krishna_p2_d2_odd_impossible`, embedding the
-step-`4` rational circle into `ℚ_[2]^3` (where `‖3‖_2 = 1`) yields arbitrarily large odd
-families satisfying ALL conditions of Krishna (2024, Def. 2.3). -/
+/-- **Theorem 3.3(b) (Full Krishna Def.-2.3 Refutation at `p = 2` in `ℚ_[2]^3` for Every Odd `n`).**
+While odd `n` is forbidden in `ℚ_[2]^2` by specializing `krishna_van_lint_seidel_relative_bound`,
+embedding the step-`4` rational circle into `ℚ_[2]^3` (where `‖3‖_2 = 1`) yields arbitrarily large
+odd families satisfying ALL conditions of Krishna (2024, Def. 2.3). -/
 theorem regime2_def23_compliant_p2_dim3 {n : ℕ} (hn : Odd n) :
     letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     let τ : Fin n → Fin 3 → ℚ_[2] := fun j =>
@@ -713,7 +691,7 @@ theorem regime2_def23_compliant_p2_dim2 {n : ℕ} (hn1 : 1 ≤ n) (h64 : 64 ∣ 
         have h4c : ((4 : ℤ_[2]) : ℚ_[2]) = 2 * 2 := by
           rw [show ((4 : ℤ_[2]) : ℚ_[2]) = 4 by norm_cast]; norm_num
         rw [norm_mul, h4c, norm_mul, h2_norm]
-        have := (j.val : ℤ_[2]).2
+        have hj_le : ‖((j.val : ℤ_[2]) : ℚ_[2])‖ ≤ 1 := (j.val : ℤ_[2]).2
         nlinarith
       have h2c : ((2 : ℤ_[2]) : ℚ_[2]) = 2 := by norm_cast
       rw [h2c] at hQ
@@ -725,7 +703,7 @@ theorem regime2_def23_compliant_p2_dim2 {n : ℕ} (hn1 : 1 ≤ n) (h64 : 64 ∣ 
         have h4c : ((4 : ℤ_[2]) : ℚ_[2]) = 2 * 2 := by
           rw [show ((4 : ℤ_[2]) : ℚ_[2]) = 4 by norm_cast]; norm_num
         rw [norm_mul, h4c, norm_mul, h2_norm]
-        have := (i.val : ℤ_[2]).2
+        have hi_le : ‖((i.val : ℤ_[2]) : ℚ_[2])‖ ≤ 1 := (i.val : ℤ_[2]).2
         nlinarith
       have h2c : ((2 : ℤ_[2]) : ℚ_[2]) = 2 := by norm_cast
       rw [h2c] at hQ
@@ -782,13 +760,14 @@ theorem regime2_def23_compliant_p2_dim2 {n : ℕ} (hn1 : 1 ≤ n) (h64 : 64 ∣ 
         (1 + (((2 : ℕ) : ℚ_[2]) * (t_fn j : ℚ_[2])) ^ 2) := rfl
     rw [hval, norm_div, hden_norm j, div_one]
     have ht : (t_fn j : ℚ_[2]) = 4 * ((j.val : ℤ_[2]) : ℚ_[2]) := by
-      dsimp only [t_fn]; rw [if_neg hjval, PadicInt.coe_mul]; push_cast; rfl
+      dsimp only [t_fn]; rw [ite_eq_right hjval, PadicInt.coe_mul]; push_cast; rfl
     rw [ht]
     have heq : (2 : ℚ_[2]) * (((2 : ℕ) : ℚ_[2]) * (4 * ((j.val : ℤ_[2]) : ℚ_[2]))) =
         (2 : ℚ_[2]) ^ 4 * ((j.val : ℤ_[2]) : ℚ_[2]) := by push_cast; ring
     rw [heq, norm_mul, hpow2 4]
-    have h1 := (j.val : ℤ_[2]).2
-    norm_num at h1 ⊢; nlinarith
+    have h1 : ‖((j.val : ℤ_[2]) : ℚ_[2])‖ ≤ 1 := (j.val : ℤ_[2]).2
+    rw [show ((j.val : ℤ_[2]) : ℚ_[2]) = (j.val : ℚ_[2]) by norm_cast] at h1 ⊢
+    norm_num; nlinarith
   -- Thus B = τ i0 0 * τ i0 1 + B_rest with ‖B_rest‖ ≤ 1/16, while τ i0 0 * τ i0 1 = -120/289 has norm 1/8!
   have h17_norm : ‖(17 : ℚ_[2])‖ = 1 := by
     simpa using padic_norm_int_eq_one_of_not_dvd (p := 2) 17 (by decide)
@@ -827,8 +806,9 @@ theorem regime2_def23_compliant_p2_dim2 {n : ℕ} (hn1 : 1 ≤ n) (h64 : 64 ∣ 
     have h64c : ((64 * k : ℕ) : ℚ_[2]) = (2 : ℚ_[2]) ^ 6 * ((k : ℤ_[2]) : ℚ_[2]) := by
       push_cast; ring
     rw [h64c, norm_mul, hpow2 6]
-    have hk := (k : ℤ_[2]).2
-    norm_num at hk ⊢; nlinarith
+    have hk : ‖((k : ℤ_[2]) : ℚ_[2])‖ ≤ 1 := (k : ℤ_[2]).2
+    rw [show ((k : ℤ_[2]) : ℚ_[2]) = (k : ℚ_[2]) by norm_cast] at hk ⊢
+    norm_num; nlinarith
   -- Now Δ = (A - C)^2 + 4 B^2 = (n - 2 C)^2 + 4 B^2.
   -- Here ‖2 B‖ = 1/16, so ‖4 B^2‖ = 1/256; while ‖n - 2 C‖ ≤ max(1/64, (1/2)*(1/32)) < 1/32,
   -- wait: ‖2 C‖ < 1/64 => ‖n - 2 C‖ ≤ 1/64 => ‖(n - 2 C)^2‖ ≤ 1/4096 = 2^{-12}!

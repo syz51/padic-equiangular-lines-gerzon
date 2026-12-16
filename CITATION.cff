@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you cite this paper or its Lean 4 formalization, please cite it using the metadata below."
 type: software
 title: "A Three-Regime Trichotomy for p-Adic Equiangular Lines and a Universal Harmonic Gerzon Bound"
-version: 1.0.0
-date-released: "2026-12-02"
+version: 1.1.0
+date-released: "2026-12-16"
 authors:
   - family-names: Sun
     given-names: Yizhe
@@ -20,13 +20,16 @@ keywords:
   - p-adic Hilbert spaces
   - Hensel lifting
   - harmonic polynomials
+  - Blokhuis-Moorhouse bound
   - Lean 4
   - formal verification
 abstract: >-
-  We resolve the two open problems of K. M. Krishna (Bull. Polish Acad. Sci. Math.
+  We settle the two problems left open by K. M. Krishna (Bull. Polish Acad. Sci. Math.
   72 (2024), 103–110) on unrestricted p-adic γ-equiangular lines, proving a complete
-  three-regime trichotomy for 0 ≤ γ ≤ 1/p, γ = 1, and γ ≥ p together with a universal
-  sharp mod-p harmonic Hadamard-power Gerzon bound and exact classifications in
-  dimensions 2 and 3. Every numbered result is formally verified end-to-end in Lean 4
-  from standard Mathlib definitions across five independent Lean kernels in three
-  languages, accompanied by a 60-digit FLINT/SymPy verification suite.
+  three-regime trichotomy for 0 ≤ γ ≤ 1/p, γ = 1, and γ ≥ p via p-adic integer PID
+  lattice reduction and a degenerate-form extension and mod-p sharpening of the
+  Blokhuis–Moorhouse (1995) polynomial bound, together with exact classifications in
+  dimensions 2 and 3 (attaining n = p + 1, strictly exceeding 6 for every prime p ≥ 7). Every numbered
+  result is formally verified end-to-end in Lean 4 from standard Mathlib definitions
+  across five independent Lean kernels in three languages, accompanied by a 60-digit
+  FLINT/SymPy verification suite.
